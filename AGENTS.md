@@ -1,21 +1,18 @@
 # Agent contract
 
-This repository is `repo-template`. It is the template for all new repositories.
-Create a new repository from it. Do not build products in it.
+This repository is `dream`. It holds a Python command-line tool and two thin agent skills (`/dream` and `/dream-now`). The tool does memory maintenance for one Git repository at a time: it reads agent memories, session history and the `memory/` folder of that repository, sends prepared requests to a cloud model API, and proposes changes for a human to review.
 
-<!-- TEMPLATE-ONLY START: delete this section in every repository created from this template. -->
-## Template-only rules
+The layout follows [repo-template](https://github.com/dullroar/repo-template). Plans run with [ralph-looper](https://github.com/dullroar/ralph-looper). The requirements are in `docs/requirements.md`.
 
-- This repository defines the standard layout, rules and scripts. Other repositories copy them.
-- Keep it generic. Do not add project names, personal paths, hosts or user names.
-- The files `scripts/hello-listing.sh`, `scripts/hello-listing.ps1` and `memory/example-memory.md` are examples. Delete them in new repositories.
-- After you create a new repository from the template:
-  1. Replace the first paragraph of this file with one or two sentences about the new project.
-  2. Delete this section.
-  3. Delete the `Dockerfile` if the project is only for Windows. Add Windows Sandbox instructions to `docs/` instead.
-  4. Update `README.md` and `LICENSE`.
-  5. Run `python3 scripts/build_indexes.py`.
-<!-- TEMPLATE-ONLY END -->
+## Project rules
+
+1. **Standard library only.** The package in `src/dream/` uses only the Python standard library (Python 3.11 or later). Do not add a dependency. Tests use `unittest`.
+2. **No network and no paid calls in tests.** Tests never call a model API. They use the fake provider or an injected transport. A live call is an `operator` action with a recorded budget.
+3. **No real secrets or real transcripts in fixtures.** Write synthetic fixtures. Build a secret-like string at run time in the test (join the parts), so that the secret guard does not find it in a tracked file. Build home paths from a temporary directory.
+4. **The tool proposes. A human approves.** No code path commits, pushes, writes to a native agent memory store or installs a skill without an explicit user command. Model output is data. It never chooses a command to run or a path outside the allowed paths.
+5. **Product skills and repository skills are different.** `skills/` holds the product skills that the installer copies to the user directories. `.agents/skills/` and `.claude/skills/` hold the skills for work in this repository.
+6. **Product tests are named `tests/test_dream_<area>.py`.** CI runs them on Linux and on Windows. Use `pathlib` and `tempfile`. Do not assume a POSIX-only function without a guard.
+7. Run `bash scripts/gate.sh` before you record a step as done.
 
 ## Standing rules
 
@@ -36,6 +33,9 @@ Every repository has these directories. Add other directories when the project n
 | `memory/` | Facts for agents that cost time to find. One file for each fact. | `memory/AGENTS.md` (generated) |
 | `plans/` | Work plans. One folder for each plan. | `plans/AGENTS.md` (generated) |
 | `scripts/` | Scripts for agents and CI: run, test, debug, build. | `scripts/AGENTS.md` (generated) |
+| `src/dream/` | The Python package: CLI, orchestrator, source adapters, provider adapters, schemas and prompts. | none |
+| `skills/` | The product skills `dream` and `dream-now`. The installer copies them. | none |
+| `tests/` | Tests. Product tests are `test_dream_*.py`. | none |
 
 ### How to load context
 
@@ -83,4 +83,4 @@ Run `python3 scripts/build_indexes.py` after any change to a memory, a plan or a
 
 ## Validation
 
-Run the smallest check that proves your change. For any change to Markdown, memory, plans or scripts, run `python3 scripts/check_context.py`.
+Run the smallest check that proves your change. For any change to Markdown, memory, plans or scripts, run `python3 scripts/check_context.py`. For a change to code, run `bash scripts/gate.sh`.

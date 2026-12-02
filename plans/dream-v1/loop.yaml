@@ -1,0 +1,5 @@
+# Run settings for the dream-v1 plan.
+jobs: 3
+max_step_usd: 10
+step_timeout_minutes: 60
+gate_timeout_minutes: 20
