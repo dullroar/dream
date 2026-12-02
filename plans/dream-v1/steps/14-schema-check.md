@@ -1,6 +1,6 @@
 ---
 id: 14-schema-check
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/schema_check.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/14-schema-check.md
 lane: none
 gate: bash scripts/gate.sh test_dream_schema_check.SchemaCheckTests.test_required_and_types test_dream_schema_check.SchemaCheckTests.test_additional_properties_rejected test_dream_schema_check.SchemaCheckTests.test_enum_and_items test_dream_schema_check.SchemaCheckTests.test_error_names_the_location test_dream_schema_check.SchemaCheckTests.test_unsupported_keyword_is_an_error
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:58:36Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Validate JSON data against a small subset of JSON Schema
