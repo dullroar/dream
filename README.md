@@ -1,32 +1,52 @@
-# repo-template
+# dream
 
-The template for new repositories. It gives every repository the same layout for humans and for coding agents.
+Memory maintenance for coding agents, one Git repository at a time. Think of `VACUUM ANALYZE` for agent memory.
 
-## Use it
+**Status: not implemented yet.** The repository has the layout, the requirements and the work plan. The CLI is a stub.
 
-1. On GitHub, select **Use this template**. Or run `gh repo create <name> --template dullroar/repo-template`.
-2. Follow the "Template-only rules" section of [AGENTS.md](./AGENTS.md).
-3. Delete the example files and the template-only section.
+`dream` is a Python command-line tool with two thin agent skills. You install it one time for your user. Then you run it in any Git repository. It needs no change to that repository.
+
+- `/dream` (shell: `dream`): prepare the work and send it to a cloud Batch API. Collect the result later.
+- `/dream-now` (shell: `dream-now`): do the same work immediately with standard API requests.
+
+The tool reads the memories and session history of Claude Code, Codex and GitHub Copilot for the repository, the `memory/` folder of the repository, the Git history and the documents. It proposes changes: remember, forget, consolidate, reconcile, promote and more. It writes a report and a patch. A human reviews and approves. The tool never applies a change without an explicit command.
+
+## Principles
+
+1. Memory is portable; agents are interchangeable.
+2. The repository owns its shared knowledge.
+3. Forgetting is as important as remembering.
+4. Context is a finite and costly resource.
+5. Memories require provenance.
+6. Evidence supersedes recollection.
+7. Deterministic processes manage nondeterministic processes.
+8. Dreaming proposes; governance disposes.
+9. No change, no compute.
+10. A successful dream makes subsequent work cheaper, faster and more reliable.
 
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | Rules for agents. `CLAUDE.md` points to it. |
-| [docs/](./docs/README.md) | Documents for humans. |
+| [docs/](./docs/README.md) | Documents for humans. Start with [requirements.md](./docs/requirements.md). |
 | [memory/](./memory/AGENTS.md) | Facts for agents. One file for each fact. |
-| [plans/](./plans/AGENTS.md) | Work plans, run by agents. |
+| [plans/](./plans/AGENTS.md) | Work plans, run by agents. The build plan is [dream-v1](./plans/dream-v1/plan.md). |
 | [scripts/](./scripts/AGENTS.md) | Scripts for agents and CI. |
-| `Dockerfile` | Ubuntu environment for the project. Delete it for Windows-only projects. |
+| `src/dream/` | The Python package. |
+| `skills/` | The product skills `dream` and `dream-now`. |
+| `tests/` | Tests. |
+| `Dockerfile` | Ubuntu environment for the project. |
 
 ## Checks
 
 ```bash
+bash scripts/gate.sh               # all tests and all checks
 python3 scripts/build_indexes.py   # rebuild the generated indexes
-python3 scripts/check_context.py   # run all checks
+python3 scripts/check_context.py   # run the context checks
 ```
 
-## Run the plans
+## Run the plan
 
 Use [ralph-looper](https://github.com/dullroar/ralph-looper). See [docs/ralph-looper.md](./docs/ralph-looper.md).
 

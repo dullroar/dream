@@ -21,10 +21,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: I change the pinned version of the controls library.
 * [ctx_common.py](./ctx_common.py)
   Run me when: never directly. Other scripts in this folder import it.
-* [hello-listing.ps1](./hello-listing.ps1)
-  Run me when: I want to prove the PowerShell or Windows Sandbox setup works. (Template only.)
-* [hello-listing.sh](./hello-listing.sh)
-  Run me when: I want to prove the container or shell setup works. (Template only.)
+* [gate.sh](./gate.sh)
+  Run me when: I finished a plan step, or before a pull request.
 * [install_hooks.sh](./install_hooks.sh)
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [prit-01-check.sh](./prit-01-check.sh)
@@ -37,10 +35,6 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: step 3 of /prit opened or found the PR, and the user wants it merged.
 * [prit-05-cleanup.sh](./prit-05-cleanup.sh)
   Run me when: step 4 of /prit merged the PR, or the user asks to remove obsolete branches.
-* [prit-install-into.sh](./prit-install-into.sh)
-  Run me when: I want to add the /prit skill to an existing repository (do it on a branch in that repository).
-* [prit-install-user.sh](./prit-install-user.sh)
-  Run me when: I want /prit in every repository on this machine, and after I change the skill.
 * [prit-lib.sh](./prit-lib.sh)
   Run me when: never directly. The prit-*.sh scripts source it.
 * [secret_guard.py](./secret_guard.py)

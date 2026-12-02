@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dream-memory"
+version = "0.0.1"
+description = "Repository-scoped memory maintenance for coding agents: a CLI and two thin skills."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+dream = "dream.cli:main"
+dream-now = "dream.cli:main_now"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dream = ["schemas/*.json", "prompts/*.md", "data/*.toml"]
