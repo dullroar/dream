@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/16-path-safety.md
 lane: none
 gate: bash scripts/gate.sh test_dream_pathsafe.PathSafeTests.test_symlink_escape_rejected test_dream_pathsafe.PathSafeTests.test_traversal_rejected test_dream_pathsafe.PathSafeTests.test_binary_file_skipped test_dream_pathsafe.PathSafeTests.test_ignored_and_vendor_skipped test_dream_pathsafe.PathSafeTests.test_absolute_path_rejected
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step passed on Linux (93 tests OK, 2 skipped that are not in this step; the 5 named tests OK; gate ok)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:59:16Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Check paths before any read or write
