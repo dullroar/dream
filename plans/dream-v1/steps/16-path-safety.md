@@ -1,6 +1,6 @@
 ---
 id: 16-path-safety
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/pathsafe.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/16-path-safety.md
 lane: none
 gate: bash scripts/gate.sh test_dream_pathsafe.PathSafeTests.test_symlink_escape_rejected test_dream_pathsafe.PathSafeTests.test_traversal_rejected test_dream_pathsafe.PathSafeTests.test_binary_file_skipped test_dream_pathsafe.PathSafeTests.test_ignored_and_vendor_skipped test_dream_pathsafe.PathSafeTests.test_absolute_path_rejected
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:59:16Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Check paths before any read or write
@@ -56,3 +56,8 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- `walk_text_files(root, subdir, limit_bytes, skipped)` is a generator. Give a list as `skipped`. The function adds a `Skipped(path, reason)` entry for each excluded path. The list is complete when the iteration ends.
+- The symlink tests ran on Linux. The Windows result comes from CI.
