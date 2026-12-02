@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/13-locks.md
 lane: none
 gate: bash scripts/gate.sh test_dream_locks.LockTests.test_second_holder_fails test_dream_locks.LockTests.test_released_after_exit test_dream_locks.LockTests.test_different_repositories_do_not_block
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: `bash scripts/gate.sh test_dream_locks.LockTests.test_second_holder_fails test_dream_locks.LockTests.test_released_after_exit test_dream_locks.LockTests.test_different_repositories_do_not_block` passed on Linux: 84 tests OK (2 skipped), the 3 named tests OK, gate ok. The Windows branch (msvcrt) did not run locally."
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:58:13Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Give one lock for each repository and one lock for collection
