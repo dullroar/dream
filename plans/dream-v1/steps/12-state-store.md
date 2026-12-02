@@ -1,6 +1,6 @@
 ---
 id: 12-state-store
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/state.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_state.StateTests.test_private_permissions test_dream_state.StateTests.test_schema_version_recorded test_dream_state.StateTests.test_reopen_keeps_data test_dream_state.StateTests.test_request_id_is_unique_per_run test_dream_state.StateTests.test_newer_schema_refused
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02: the gate command of this step printed 'gate ok' on Linux. 53 tests ran (2 skipped), and the 5 named tests passed."
 ---
 
 # Store runs, requests, decisions and watermarks in SQLite
