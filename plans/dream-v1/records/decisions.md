@@ -18,7 +18,7 @@ Which exact model identifier for extraction (economy) and which for consolidatio
 
 Recommendation: `claude-haiku-5-5` for extraction and `claude-sonnet-5-5` for consolidation (the least expensive model, and one level above it). Change it after the pilot.
 
-answer:
+answer: I agree with the recommendation. Value: `claude-haiku-5-5` for extraction, `claude-sonnet-5-5` for consolidation.
 
 ## 3. Cost ceiling
 
@@ -26,7 +26,7 @@ What is the default `max_cost_usd` for one dream?
 
 Recommendation: 2.00, as in the requirements. The tool stops before it exceeds the ceiling.
 
-answer:
+answer: I agree with the recommendation. Value: 2.00.
 
 ## 4. Critique phase
 
@@ -34,7 +34,7 @@ Is the optional critique phase on or off in the sample configuration? It adds co
 
 Recommendation: off for the first pilot, then compare.
 
-answer:
+answer: I agree with the recommendation. Value: off.
 
 ## 5. Authorization default for transcripts
 
@@ -42,7 +42,7 @@ When the user authorizes a repository, are session transcripts sent by default, 
 
 Recommendation: only with `--allow-transcripts`. Transcripts can hold more sensitive text than memory files.
 
-answer:
+answer: I agree with the recommendation. Value: only with `--allow-transcripts`.
 
 ## 6. Local retention
 
@@ -50,7 +50,7 @@ After how many days can `dream purge` delete the artifacts of a finished run by 
 
 Recommendation: 30.
 
-answer:
+answer: I agree with the recommendation. Value: 30.
 
 ## 7. Work repositories
 
@@ -58,4 +58,6 @@ Does this version permit the classification `work`, or does it refuse it until a
 
 Recommendation: refuse `work` in this version. Use personal and public repositories for the pilot.
 
-answer:
+answer: I agree with the recommendation. Value: refuse `work` in this version.
+
+approved-on: 2026-12-02

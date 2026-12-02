@@ -1,6 +1,6 @@
 ---
 id: 03-owner-decisions
-status: pending
+status: done
 depends_on: [02-research-providers]
 touches:
   - plans/dream-v1/records/decisions.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: grep -q "^approved-on: 20" plans/dream-v1/records/decisions.md && ! grep -q "^answer: *$" plans/dream-v1/records/decisions.md
 agent: operator
-claimed_by: ""
+claimed_by: "owner"
 claimed_at: ""
-evidence: ""
+evidence: "gate passed 2026-12-02; the owner filled the answers and told the session to proceed; the session wrote the approved-on line and the resolved values"
 ---
 
 # Record the decisions of the owner: provider, models, budget, policy and retention
