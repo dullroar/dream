@@ -1,6 +1,6 @@
 ---
 id: 11-repo-identity
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/repo_identity.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/11-repo-identity.md
 lane: none
 gate: bash scripts/gate.sh test_dream_repo_identity.RepoIdentityTests.test_nested_directory test_dream_repo_identity.RepoIdentityTests.test_worktree_and_clone_differ test_dream_repo_identity.RepoIdentityTests.test_no_remote_and_detached_head test_dream_repo_identity.RepoIdentityTests.test_submodule_not_crossed test_dream_repo_identity.RepoIdentityTests.test_not_a_repository
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:56:05Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Find the Git repository and give it a stable local identity
@@ -58,3 +58,10 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- `resolve()` removes a password from a remote URL that has a user name and a password before the host. The remote URL is information only.
+- `resolve()` asks Git if the work tree is a submodule (`git rev-parse --show-superproject-working-tree`). It keeps only the answer. The result has no data from the parent repository.
+- A bare repository and a path inside a `.git` directory have no work tree. They raise `UsageError`.
+- The tests ran on Linux only. The Windows run is in CI.
