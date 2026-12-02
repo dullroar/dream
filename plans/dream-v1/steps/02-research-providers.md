@@ -1,6 +1,6 @@
 ---
 id: 02-research-providers
-status: pending
+status: done
 depends_on: []
 touches:
   - docs/research/providers.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: test -s docs/research/providers.md && grep -q "^verified-on: 20" docs/research/providers.md && grep -q "^## OpenAI" docs/research/providers.md && grep -q "^## Anthropic" docs/research/providers.md
 agent: operator
-claimed_by: ""
+claimed_by: "operator session (network access)"
 claimed_at: ""
-evidence: ""
+evidence: "gate passed 2026-12-02; record docs/research/providers.md has verified-on 2026-12-02"
 ---
 
 # Verify the OpenAI and Anthropic API facts: batch, limits, retention and prices

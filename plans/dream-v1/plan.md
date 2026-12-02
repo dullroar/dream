@@ -18,7 +18,7 @@ All routine tests use a fake provider. A step that needs the network, a credenti
 
 ## Decisions
 
-1. **Standard library only.** The package has no dependency. Reasons: loop agents cannot install packages, the tool handles credentials and private text, and an install with no dependency is simple for each user. The provider modules call the official REST APIs with `urllib.request` through one injected transport class. They do not use the vendor SDKs. The research record for the providers has an item that can reverse this decision.
+1. **Standard library only.** The package has no dependency. Reasons: loop agents cannot install packages, the tool handles credentials and private text, and an install with no dependency is simple for each user. The provider modules call the official REST APIs with `urllib.request` through one injected transport class. They do not use the vendor SDKs. The research record for the providers confirms that this is practical for both providers.
 2. **One package, fixed module names.** See the module table below. Each step owns its files. `cli.py` belongs to one step; each command is a module in `commands/`.
 3. **State is outside every repository.** Configuration is in `userdirs.config_dir()`. The database and the run artifacts are in `userdirs.state_dir()`. The tool writes into a target repository only in `dream apply`.
 4. **Identity is the local clone.** The key for authorization, watermarks and decisions is `clone_id`, a hash of the real path of the common Git directory. A remote name never joins two repositories.
@@ -131,7 +131,7 @@ All routine tests use a fake provider. A step that needs the network, a credenti
 
 ## Parallelism
 
-- Steps 01 and 02 are operator steps. They can run at any time, also before the loop starts. Do them first: steps 23 to 25, 32, 34, 35 and 51 wait for them.
+- Steps 01 and 02 (the research records) are done. Step 03 (owner decisions) is an operator step that only step 53 and step 70 wait for.
 - Steps 10 to 17, 31 and 36 have no shared files. They can run at the same time after their dependencies.
 - Steps 20 to 27 each own one adapter module and its fixtures. They can run at the same time.
 - Steps 34 and 35 can run at the same time.

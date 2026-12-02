@@ -30,7 +30,8 @@ Read `AGENTS.md` and `plans/dream-v1/plan.md` (sections "Decisions" and "Rules f
 - `candidates.schema.json` (output of extract): a list of observations with `operation`, `statement`, `evidence_ids`, `confidence` and `uncertainty`.
 - `actions.schema.json` (output of consolidate): a list of actions with `operation`, `kind` (`add`, `modify`, `remove`, `move` or `recommend`), `target` (a path relative to the repository), `new_target` for a move, `content` (the full new text for add and modify), `rationale`, `evidence_ids`, `risk` (`low`, `medium` or `high`), `confidence`, `depends_on` and `conflicts_needing_human`. The action identifier and the preimage hash are not in the model output: the tool computes them.
 - `critique.schema.json` (output of critique): a list of findings with the index of the action, `issue` (`unsupported_claim`, `loss_of_meaning`, `unsafe`, `excess_context`) and `explanation`.
-- Use only the keywords that `schema_check` supports, and set `additionalProperties` to false on each object.
+- The schemas go to the providers as structured-output schemas. Read item 2 of "Summary for the implementers" in `docs/research/providers.md`. Use only `type`, `properties`, `required`, `additionalProperties`, `items`, `enum` and `const`. Put every property in `required`. Set `additionalProperties` to false on each object. Do not use a union type, a length limit or a number limit in a schema.
+- `contracts.py` holds the extra limits (text lengths, list sizes, value ranges) in a table and checks them in `parse_output` after the schema check. Compare enum values without case, and return the spelling of the schema.
 - `src/dream/contracts.py`: load a prompt and its version, load a schema, give `contract_version()` (a hash of all prompts and schemas), and give `parse_output(phase, text)` that returns the data or a list of errors.
 - `tests/fixtures/contracts/`: at least two valid and two invalid example outputs for each schema.
 

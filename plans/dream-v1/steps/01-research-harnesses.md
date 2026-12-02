@@ -1,6 +1,6 @@
 ---
 id: 01-research-harnesses
-status: pending
+status: done
 depends_on: []
 touches:
   - docs/research/harnesses.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: test -s docs/research/harnesses.md && grep -q "^verified-on: 20" docs/research/harnesses.md && ! grep -q "^- .*:$" docs/research/harnesses.md
 agent: operator
-claimed_by: ""
+claimed_by: "operator session (network access)"
 claimed_at: ""
-evidence: ""
+evidence: "gate passed 2026-12-02; record docs/research/harnesses.md has verified-on 2026-12-02"
 ---
 
 # Verify how the three coding agents store skills, memories and sessions

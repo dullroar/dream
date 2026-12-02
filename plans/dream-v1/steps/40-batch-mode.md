@@ -23,7 +23,7 @@ Read `AGENTS.md` and `plans/dream-v1/plan.md` (sections "Decisions" and "Rules f
 
 ## Change
 
-- `src/dream/batch_runner.py`: `submit_phase(run, provider, phase)` stores the requests and the deterministic batch label first, then calls `provider.submit_batch`, then stores the batch identifier. If the call raises `AmbiguousSubmitError`, set the phase to a state that means `submit not confirmed`. The next command calls `provider.find_batch(label)`. It submits again only when the provider confirms that no such batch exists.
+- `src/dream/batch_runner.py`: `submit_phase(run, provider, phase)` stores the requests and the deterministic batch label first, then calls `provider.submit_batch`, then stores the batch identifier. If the call raises `AmbiguousSubmitError`, set the phase to a state that means `submit not confirmed`. Store the time before the submit call. The next command calls `provider.find_batch(label, submitted_after, request_count)`. It submits again only when the answer is `none`. For the answer `uncertain` it stops with a message for the user and submits nothing.
 - `collect(run, provider)`: read the batch status. When results are available, pass them to `phases.accept_results` by request identifier. Handle partial results, an expired batch and a cancelled batch. Then, if the phase is complete and valid, submit the next phase. If requests remain and can be retried, check the budget and submit only those requests as a new batch.
 - A second `collect` for the same state changes nothing and submits nothing.
 - This mode never calls `provider.send`. There is no code path from batch mode to a standard request. Prove it with `FakeProvider.calls` in each test.

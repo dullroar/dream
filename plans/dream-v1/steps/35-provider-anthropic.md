@@ -8,7 +8,7 @@ touches:
   - tests/fixtures/provider_anthropic/**
   - plans/dream-v1/steps/35-provider-anthropic.md
 lane: none
-gate: bash scripts/gate.sh test_dream_provider_anthropic.AnthropicProviderTests.test_standard_request_shape test_dream_provider_anthropic.AnthropicProviderTests.test_batch_submit_shape test_dream_provider_anthropic.AnthropicProviderTests.test_results_matched_by_request_id test_dream_provider_anthropic.AnthropicProviderTests.test_error_and_expired_items_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_states_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_ambiguous_submit_raises test_dream_provider_anthropic.AnthropicProviderTests.test_find_batch_by_label test_dream_provider_anthropic.AnthropicProviderTests.test_key_never_in_error_or_log test_dream_provider_anthropic.AnthropicProviderTests.test_missing_key_is_clear_error
+gate: bash scripts/gate.sh test_dream_provider_anthropic.AnthropicProviderTests.test_standard_request_shape test_dream_provider_anthropic.AnthropicProviderTests.test_batch_submit_shape test_dream_provider_anthropic.AnthropicProviderTests.test_results_matched_by_request_id test_dream_provider_anthropic.AnthropicProviderTests.test_error_and_expired_items_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_states_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_ambiguous_submit_raises test_dream_provider_anthropic.AnthropicProviderTests.test_find_batch_after_lost_response test_dream_provider_anthropic.AnthropicProviderTests.test_key_never_in_error_or_log test_dream_provider_anthropic.AnthropicProviderTests.test_missing_key_is_clear_error
 claimed_by: ""
 claimed_at: ""
 evidence: ""
@@ -23,7 +23,7 @@ Read `AGENTS.md` and `plans/dream-v1/plan.md` (sections "Decisions" and "Rules f
 - Read the section `## Anthropic` of `docs/research/providers.md` first. Use the endpoints, headers, request formats and states from the record. If the record does not have a fact that you need, set the step to `blocked` and name the fact. Do not use a fact from memory.
 - `src/dream/providers/anthropic.py`: class that implements `Provider` with the injected `HttpTransport`. Use the official REST API directly. Do not import a vendor SDK.
 - Read the API key from the environment variable that the record names. A missing key raises `UsageError` with the name of the variable. The key never appears in an error message, a log line or a stored artifact.
-- `send` makes one standard request with structured output for the given schema. `submit_batch` uses only the batch endpoints. Put `request_id` in the custom identifier field. Put the label where `find_batch` can read it again.
+- `send` makes one standard request with structured output for the given schema. `submit_batch` uses only the batch endpoints. Put `request_id` in the custom identifier field. Implement `find_batch` with the method that the "Idempotency" item of the record gives for this provider.
 - Map each provider state to a `BatchStatus.state`, and each result item to a `ModelResult`. Match results by the custom identifier, never by position.
 - A timeout or a connection loss during a submit raises `AmbiguousSubmitError`. Mark an error `retryable` only for the status codes that the record lists as safe to retry.
 - `capabilities(model)` reports batch support and structured output support from a table in the module that comes from the record. An unknown model raises `UsageError`.
@@ -39,7 +39,7 @@ Write these tests in `tests/test_dream_provider_anthropic.py`. The gate runs eac
 - `test_dream_provider_anthropic.AnthropicProviderTests.test_error_and_expired_items_mapped`
 - `test_dream_provider_anthropic.AnthropicProviderTests.test_states_mapped`
 - `test_dream_provider_anthropic.AnthropicProviderTests.test_ambiguous_submit_raises`
-- `test_dream_provider_anthropic.AnthropicProviderTests.test_find_batch_by_label`
+- `test_dream_provider_anthropic.AnthropicProviderTests.test_find_batch_after_lost_response`
 - `test_dream_provider_anthropic.AnthropicProviderTests.test_key_never_in_error_or_log`
 - `test_dream_provider_anthropic.AnthropicProviderTests.test_missing_key_is_clear_error`
 

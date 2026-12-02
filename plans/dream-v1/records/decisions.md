@@ -10,13 +10,13 @@ Which provider does the sample configuration use: `openai` or `anthropic`? The p
 
 Recommendation: the provider for which you already have an API account with billing.
 
-answer:
+answer: anthropic (the owner stated on 2026-12-02 that the Claude API has the budget for batch work)
 
 ## 2. Models
 
 Which exact model identifier for extraction (economy) and which for consolidation (stronger)? Choose from the models in the research record that support batch and structured output.
 
-Recommendation: the least expensive model for extraction, and one level above it for consolidation. Change it after the pilot.
+Recommendation: `claude-haiku-5-5` for extraction and `claude-sonnet-5-5` for consolidation (the least expensive model, and one level above it). Change it after the pilot.
 
 answer:
 
