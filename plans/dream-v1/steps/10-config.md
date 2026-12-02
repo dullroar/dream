@@ -1,6 +1,6 @@
 ---
 id: 10-config
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/config.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_config.ConfigTests.test_defaults test_dream_config.ConfigTests.test_repo_config_cannot_widen test_dream_config.ConfigTests.test_unknown_key_rejected test_dream_config.ConfigTests.test_model_must_be_configured
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "bash scripts/gate.sh test_dream_config.ConfigTests.test_defaults test_dream_config.ConfigTests.test_repo_config_cannot_widen test_dream_config.ConfigTests.test_unknown_key_rejected test_dream_config.ConfigTests.test_model_must_be_configured: gate ok, 51 tests pass, 2 skipped. 2026-12-02."
 ---
 
 # Load and validate the configuration
@@ -55,4 +55,9 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+The step is complete. These notes are for the later steps.
+
+- `merge_repo_config` returns a tuple: the new configuration and a list of warnings.
+- A repository file can make the escalation rules stricter only: set a flag to `true`, lower `max_candidates_per_request`, add entries to `high_risk_actions`.
+- An unknown key or a wrong type in the repository file raises `UsageError`, the same as in the user file.
+- The configuration has no key that turns on the critique phase. Step 37 needs one. That step must add the key to `src/dream/config.py`, or the operator must add a correction step.
