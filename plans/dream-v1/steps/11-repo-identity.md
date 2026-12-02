@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/11-repo-identity.md
 lane: none
 gate: bash scripts/gate.sh test_dream_repo_identity.RepoIdentityTests.test_nested_directory test_dream_repo_identity.RepoIdentityTests.test_worktree_and_clone_differ test_dream_repo_identity.RepoIdentityTests.test_no_remote_and_detached_head test_dream_repo_identity.RepoIdentityTests.test_submodule_not_crossed test_dream_repo_identity.RepoIdentityTests.test_not_a_repository
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step (bash scripts/gate.sh with the 5 named tests) printed 'gate ok'. 45 tests ran, 2 skipped, 0 failed. Each named test passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:56:05Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Find the Git repository and give it a stable local identity
