@@ -1,6 +1,6 @@
 ---
 id: 13-locks
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/locks.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_locks.LockTests.test_second_holder_fails test_dream_locks.LockTests.test_released_after_exit test_dream_locks.LockTests.test_different_repositories_do_not_block
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02: `bash scripts/gate.sh test_dream_locks.LockTests.test_second_holder_fails test_dream_locks.LockTests.test_released_after_exit test_dream_locks.LockTests.test_different_repositories_do_not_block` passed on Linux: 84 tests OK (2 skipped), the 3 named tests OK, gate ok. The Windows branch (msvcrt) did not run locally."
 ---
 
 # Give one lock for each repository and one lock for collection
