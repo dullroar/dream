@@ -1,6 +1,6 @@
 ---
 id: 12-state-store
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/state.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/12-state-store.md
 lane: none
 gate: bash scripts/gate.sh test_dream_state.StateTests.test_private_permissions test_dream_state.StateTests.test_schema_version_recorded test_dream_state.StateTests.test_reopen_keeps_data test_dream_state.StateTests.test_request_id_is_unique_per_run test_dream_state.StateTests.test_newer_schema_refused
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:56:04Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Store runs, requests, decisions and watermarks in SQLite
