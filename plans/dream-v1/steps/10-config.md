@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/10-config.md
 lane: none
 gate: bash scripts/gate.sh test_dream_config.ConfigTests.test_defaults test_dream_config.ConfigTests.test_repo_config_cannot_widen test_dream_config.ConfigTests.test_unknown_key_rejected test_dream_config.ConfigTests.test_model_must_be_configured
-claimed_by: ""
-claimed_at: ""
-evidence: "bash scripts/gate.sh test_dream_config.ConfigTests.test_defaults test_dream_config.ConfigTests.test_repo_config_cannot_widen test_dream_config.ConfigTests.test_unknown_key_rejected test_dream_config.ConfigTests.test_model_must_be_configured: gate ok, 51 tests pass, 2 skipped. 2026-12-02."
+claimed_by: claude cli-default
+claimed_at: "2026-12-02T23:56:47Z"
+evidence: gate passed 2026-12-02 (driver-verified)
 ---
 
 # Load and validate the configuration
