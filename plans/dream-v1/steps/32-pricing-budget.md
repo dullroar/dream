@@ -10,9 +10,9 @@ touches:
   - plans/dream-v1/steps/32-pricing-budget.md
 lane: none
 gate: bash scripts/gate.sh test_dream_pricing.PricingTests.test_estimate_uses_batch_price_only_for_batch test_dream_pricing.PricingTests.test_unknown_model_stops test_dream_pricing.PricingTests.test_ceiling_blocks_before_call test_dream_pricing.PricingTests.test_price_table_has_date_and_source test_dream_pricing.PricingTests.test_actual_cost_recorded test_dream_pricing.PricingTests.test_spent_plus_estimate_compared
-claimed_by: ""
-claimed_at: ""
-evidence: "the gate command of this step passed on 2026-12-03: 346 tests OK (2 skipped), the 6 named tests OK, gate ok"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:28:55Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Estimate the cost and enforce the cost ceiling
