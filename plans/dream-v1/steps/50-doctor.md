@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/50-doctor.md
 lane: none
 gate: bash scripts/gate.sh test_dream_doctor.DoctorTests.test_reports_each_section test_dream_doctor.DoctorTests.test_key_value_never_printed test_dream_doctor.DoctorTests.test_missing_adapter_reported test_dream_doctor.DoctorTests.test_exit_code_when_a_check_fails test_dream_doctor.DoctorTests.test_no_network_call
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step passed (gate ok; full suite 519 tests OK, 2 skipped; the five named tests OK)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:54:04Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement `dream doctor`
