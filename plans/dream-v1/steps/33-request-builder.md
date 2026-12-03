@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/33-request-builder.md
 lane: none
 gate: bash scripts/gate.sh test_dream_requests.RequestBuilderTests.test_request_id_is_deterministic test_dream_requests.RequestBuilderTests.test_same_requests_in_both_modes test_dream_requests.RequestBuilderTests.test_evidence_is_delimited test_dream_requests.RequestBuilderTests.test_delimiter_in_content_is_neutralized test_dream_requests.RequestBuilderTests.test_request_within_limits
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step passed (375 tests OK, 2 skipped; the 5 named tests OK; context checks ok; secret guard 0 findings; 'gate ok')."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:33:36Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Build the model requests from chunks, the same for both modes
