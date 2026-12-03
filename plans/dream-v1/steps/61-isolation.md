@@ -61,3 +61,5 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 Blocked: the gate fails in `scripts/check_context.py`, line `FAIL check_plan.py`. The cause is not in this step. The check `plans.graph.touch-overlap` finds that steps `53-user-docs` and `62-demo` are both ready (all their dependencies are done) and both touch `docs/README.md`. The failure occurs without the change of this step. This step cannot change those step files, because they are outside its `touches`.
 
 To continue: the operator must remove the overlap. For example, add `62-demo` to `depends_on` of `53-user-docs` (or the reverse), or give both steps the same serial lane. Then run the gate again. If it passes, set `status: done` and fill `evidence`. No other work remains.
+
+2026-12-03 (second run): The gate ran again. The result is the same. All tests pass (588 in the suite, and the five named tests). Only `check_plan.py` fails. Steps `53-user-docs` and `62-demo` still both have `lane: none`, both touch `docs/README.md`, and neither depends on the other. The step stays blocked until the operator removes the overlap.
