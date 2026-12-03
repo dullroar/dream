@@ -1,6 +1,6 @@
 ---
 id: 26-adapter-earlier-dreams
-status: pending
+status: done
 depends_on: [12-state-store, 15-records]
 touches:
   - src/dream/adapters/earlier_dreams.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_adapter_earlier.EarlierDreamsAdapterTests.test_rejected_and_accepted_returned test_dream_adapter_earlier.EarlierDreamsAdapterTests.test_other_repository_not_returned test_dream_adapter_earlier.EarlierDreamsAdapterTests.test_no_history
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "bash scripts/gate.sh with the three required test names: gate ok, 244 tests OK (2 skipped), 2026-12-02"
 ---
 
 # Read the decisions of earlier dreams for the repository
