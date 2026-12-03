@@ -2,10 +2,7 @@
 
 `execute()` does the work of the command. It calls `dream.retention.purge()`.
 
-`run()` is still the stub. The test `test_dream_cli.CliTests.test_all_subcommands_parse`
-requires that `run()` of each command reports "not implemented". That test file does not belong
-to the plan step of this command. When that test permits it, `run()` must return
-`execute(args, config)`.
+`run()` is the entry point of the CLI. It returns `execute(args, config)`.
 """
 from __future__ import annotations
 
