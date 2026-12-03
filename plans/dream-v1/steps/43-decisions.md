@@ -1,6 +1,6 @@
 ---
 id: 43-decisions
-status: pending
+status: done
 depends_on: [12-state-store, 42-review]
 touches:
   - src/dream/decisions.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_decisions.DecisionTests.test_rejected_action_not_proposed_again test_dream_decisions.DecisionTests.test_new_evidence_permits_it_again test_dream_decisions.DecisionTests.test_pending_survives_restart test_dream_decisions.DecisionTests.test_decisions_are_per_clone
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-03: the gate command of this step passed (bash scripts/gate.sh with the four named tests; 510 tests OK, 2 skipped; gate ok)."
 ---
 
 # Remember approvals and rejections across runs
@@ -56,3 +56,8 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- The `decisions` table has no column for the evidence identifiers, the action data or the apply state. `src/dream/decisions.py` keeps them in one private JSON file for each clone in `state_dir()/decisions/`. The newest row of the table gives the review state.
+- `record_proposed(run)` keeps the validated actions of a run as `pending`. `set_apply_state(clone_id, fingerprints, state)` is for step 44.
