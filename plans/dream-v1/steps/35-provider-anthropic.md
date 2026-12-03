@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/35-provider-anthropic.md
 lane: none
 gate: bash scripts/gate.sh test_dream_provider_anthropic.AnthropicProviderTests.test_standard_request_shape test_dream_provider_anthropic.AnthropicProviderTests.test_batch_submit_shape test_dream_provider_anthropic.AnthropicProviderTests.test_results_matched_by_request_id test_dream_provider_anthropic.AnthropicProviderTests.test_error_and_expired_items_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_states_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_ambiguous_submit_raises test_dream_provider_anthropic.AnthropicProviderTests.test_find_batch_after_lost_response test_dream_provider_anthropic.AnthropicProviderTests.test_key_never_in_error_or_log test_dream_provider_anthropic.AnthropicProviderTests.test_missing_key_is_clear_error
-claimed_by: ""
-claimed_at: ""
-evidence: "gate passed 2026-12-03 (gate ok): the gate command of this step, 9 required tests OK; bash scripts/gate.sh test_dream_provider_anthropic also gave gate ok (23 tests)"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:44:55Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement the Anthropic provider
