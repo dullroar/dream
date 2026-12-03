@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/38-orchestrator.md
 lane: none
 gate: bash scripts/gate.sh test_dream_orchestrator.OrchestratorTests.test_dry_run_inventory_makes_no_call test_dream_orchestrator.OrchestratorTests.test_not_authorized_stops_before_snapshot_leaves test_dream_orchestrator.OrchestratorTests.test_no_change_exits_with_zero_requests test_dream_orchestrator.OrchestratorTests.test_full_audit_overrides_no_change test_dream_orchestrator.OrchestratorTests.test_lock_held_gives_locked_error test_dream_orchestrator.OrchestratorTests.test_estimate_shown_before_paid_work test_dream_orchestrator.OrchestratorTests.test_coverage_in_report
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step printed 'gate ok'. 399 tests ran, 2 skipped, 0 failed. The 7 required tests passed by name."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:47:35Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Run preflight, snapshot and prepare, and stop early when nothing changed
