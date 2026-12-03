@@ -1,6 +1,6 @@
 ---
 id: 31-provider-base
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/providers/base.py
@@ -12,7 +12,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_provider_fake.FakeProviderTests.test_sync_request test_dream_provider_fake.FakeProviderTests.test_batch_results_out_of_order test_dream_provider_fake.FakeProviderTests.test_batch_partial_and_expired test_dream_provider_fake.FakeProviderTests.test_ambiguous_submit_then_found test_dream_provider_fake.FakeProviderTests.test_calls_are_counted_by_kind test_dream_provider_fake.FakeProviderTests.test_cancel
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02: the gate command of this step printed 'gate ok'. 322 tests ran, 2 skipped, 0 failed. The 6 named tests passed."
 ---
 
 # Define the provider interface, the HTTP transport and a fake provider
