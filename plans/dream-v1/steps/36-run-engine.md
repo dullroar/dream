@@ -1,6 +1,6 @@
 ---
 id: 36-run-engine
-status: pending
+status: done
 depends_on: [12-state-store, 13-locks]
 touches:
   - src/dream/engine.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/36-run-engine.md
 lane: none
 gate: bash scripts/gate.sh test_dream_engine.EngineTests.test_state_transitions test_dream_engine.EngineTests.test_invalid_transition_rejected test_dream_engine.EngineTests.test_resume_after_crash test_dream_engine.EngineTests.test_phase_needs_upstream_results test_dream_engine.EngineTests.test_artifacts_are_private test_dream_engine.EngineTests.test_manifest_has_hashes
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:23:46Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Track a run and its phases as a state machine that survives a restart
