@@ -1,6 +1,6 @@
 ---
 id: 41-validation
-status: pending
+status: done
 depends_on: [15-records, 16-path-safety, 30-contracts, 36-run-engine]
 touches:
   - src/dream/validation.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/41-validation.md
 lane: none
 gate: bash scripts/gate.sh test_dream_validation.ValidationTests.test_unknown_evidence_id_rejected test_dream_validation.ValidationTests.test_missing_target_rejected test_dream_validation.ValidationTests.test_path_outside_allowed_paths_is_recommendation_only test_dream_validation.ValidationTests.test_traversal_and_symlink_rejected test_dream_validation.ValidationTests.test_preimage_hash_computed test_dream_validation.ValidationTests.test_patch_applies test_dream_validation.ValidationTests.test_binary_change_rejected test_dream_validation.ValidationTests.test_no_command_from_model_output_is_run test_dream_validation.ValidationTests.test_semantic_uncertainty_is_flagged test_dream_validation.ValidationTests.test_broken_link_flagged
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:26:23Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Validate the model output against the real repository
