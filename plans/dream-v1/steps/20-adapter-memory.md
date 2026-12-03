@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/20-adapter-memory.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_memory.MemoryAdapterTests.test_nested_files_found test_dream_adapter_memory.MemoryAdapterTests.test_missing_directory test_dream_adapter_memory.MemoryAdapterTests.test_empty_directory test_dream_adapter_memory.MemoryAdapterTests.test_untracked_file_read test_dream_adapter_memory.MemoryAdapterTests.test_symlink_outside_not_followed test_dream_adapter_memory.MemoryAdapterTests.test_watermark_skips_unchanged
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step (bash scripts/gate.sh with the six named tests) gave 'gate ok'. 167 tests ran, 2 skipped. Each named test passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:04:18Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the `memory/` folder of the repository, at all depths
