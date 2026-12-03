@@ -1,6 +1,6 @@
 ---
 id: 38-orchestrator
-status: pending
+status: done
 depends_on: [13-locks, 18-policy, 28-snapshot, 29-prepare, 36-run-engine, 37-phases]
 touches:
   - src/dream/orchestrator.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/38-orchestrator.md
 lane: none
 gate: bash scripts/gate.sh test_dream_orchestrator.OrchestratorTests.test_dry_run_inventory_makes_no_call test_dream_orchestrator.OrchestratorTests.test_not_authorized_stops_before_snapshot_leaves test_dream_orchestrator.OrchestratorTests.test_no_change_exits_with_zero_requests test_dream_orchestrator.OrchestratorTests.test_full_audit_overrides_no_change test_dream_orchestrator.OrchestratorTests.test_lock_held_gives_locked_error test_dream_orchestrator.OrchestratorTests.test_estimate_shown_before_paid_work test_dream_orchestrator.OrchestratorTests.test_coverage_in_report
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:47:35Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Run preflight, snapshot and prepare, and stop early when nothing changed
@@ -64,3 +64,14 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- `start` takes the repository lock and releases it before it returns. A caller that holds the lock sets `Options(lock_held=True)`.
+- A dry run takes no lock, needs no policy entry and writes nothing. Its result type is `inventory`.
+- `start` does not apply `--max-cost-usd`. The command puts the value in the configuration before the call.
+- `start` saves no watermark. `snapshot.json` of the run has the watermarks, the versions and the file hashes for the step that saves them.
+- A full audit gives `snapshot.take` a view of the state store with no watermark. Thus each adapter reads its source from the start.
+- Records with the trust `transcript` need the policy source `transcripts`. If the entry does not have it, `start` raises `NotAuthorizedError` before the prepare step.
+- An unfinished run with a different mode or a different provider raises `UsageError`. The tool does not continue it.
+- The critique phase is on by default (`Options(critique=True)`). The configuration has no key for it.
