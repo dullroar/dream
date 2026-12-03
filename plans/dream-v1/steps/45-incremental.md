@@ -1,6 +1,6 @@
 ---
 id: 45-incremental
-status: pending
+status: blocked
 depends_on: [40-batch-mode, 43-decisions]
 touches:
   - src/dream/orchestrator.py
@@ -57,4 +57,17 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Status: blocked. The work in `touches` is done and committed. One test outside `touches` fails.
+
+Done:
+
+- Defect found and corrected: no code path saved a watermark. Thus each dream sent all input again.
+- `engine.Run.save_watermarks()` is the one place that moves a watermark. `Run.mark_parsed()` calls it for the last phase of the run, after the results are read and before the phase is set to `parsed`. It reads the watermarks, versions and file hashes from `snapshot.json` of the run. A failed, expired or cancelled run does not reach this point.
+- `orchestrator.py`: only the module text changed.
+- `tests/test_dream_incremental.py`: the 6 required tests and 2 more. All pass.
+
+Blocker:
+
+- `tests/test_dream_batch.py`, `BatchModeTests.test_requests_equal_immediate_mode` (line 718). The test completes a batch run, then starts an immediate run on the same unchanged repository and expects `started`. The test passed before only because no watermark was ever saved. Now the second start correctly returns `no_new_input`.
+- Correction (one line, in a step that has `tests/test_dream_batch.py` in `touches`): change line 718 to `now_run = self.prepared_run(store, mode=orchestrator.MODE_NOW, full_audit=True)`. The test `test_full_audit_after_a_dream_sends_the_same_requests` in `tests/test_dream_incremental.py` proves that a full audit after a dream gives the same requests.
+- After that correction, run the gate of this step again. Then set `status: done` and fill `evidence`.
