@@ -1,0 +1,25 @@
+{
+  "id": "resp_invented_002",
+  "object": "response",
+  "status": "completed",
+  "model": "gpt-5.6-luna",
+  "output": [
+    {
+      "type": "message",
+      "id": "msg_invented_002",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "refusal",
+          "refusal": "I cannot do this task."
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 80,
+    "output_tokens": 9,
+    "total_tokens": 89
+  }
+}

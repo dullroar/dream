@@ -1,6 +1,6 @@
 ---
 id: 34-provider-openai
-status: pending
+status: done
 depends_on: [02-research-providers, 31-provider-base]
 touches:
   - src/dream/providers/openai.py
@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/34-provider-openai.md
 lane: none
 gate: bash scripts/gate.sh test_dream_provider_openai.OpenAIProviderTests.test_standard_request_shape test_dream_provider_openai.OpenAIProviderTests.test_batch_submit_shape test_dream_provider_openai.OpenAIProviderTests.test_results_matched_by_request_id test_dream_provider_openai.OpenAIProviderTests.test_error_and_expired_items_mapped test_dream_provider_openai.OpenAIProviderTests.test_states_mapped test_dream_provider_openai.OpenAIProviderTests.test_ambiguous_submit_raises test_dream_provider_openai.OpenAIProviderTests.test_find_batch_after_lost_response test_dream_provider_openai.OpenAIProviderTests.test_key_never_in_error_or_log test_dream_provider_openai.OpenAIProviderTests.test_missing_key_is_clear_error
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:47:23Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement the OpenAI provider
@@ -64,4 +64,17 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Date: 2026-12-03. The step is done. The earlier `blocked` notes are removed, because `docs/research/providers.md` now has the 10 facts (section "OpenAI reference details").
+
+Decisions in the code that the record does not state directly. Step `70-live-smoke` must confirm them against the real API:
+
+- The `file` part of the upload has the content type `application/octet-stream`. The record gives no rule for it.
+- The label of the batch is in `metadata` with the key `dream_label`. The name of the output format is `dream_output`.
+- A `max_output_tokens` value below 16 is sent as 16, the minimum of the API.
+- A batch create that gives a status of 500 or more, or a response with no `id`, raises `AmbiguousSubmitError`. The provider possibly stored the batch.
+- A 429 is `retryable` only with the code `slow_down`, or with a message that contains "rate limit" and no code from the "do not retry" list.
+- `cancel_batch` reads the batch again after the cancel call. The record does not give the body of the cancel response.
+- For a batch in the state `cancelled`, `batch_results` downloads the input file (`input_file_id`) with the file content URL to get the request identifiers. A request with no line in the output file and the error file gets the result `cancelled`. If the download fails, these requests are not in the list.
+- `request_counts` has only `total`, `completed` and `failed`. The remainder counts as `pending` while the batch runs, as `expired` or `cancelled` in those final states, and as `failed` in the state `failed`.
+- `find_batch` reads all pages and compares only the label. The record gives no order for the list.
+
