@@ -1,6 +1,6 @@
 ---
 id: 24-adapter-codex
-status: pending
+status: done
 depends_on: [01-research-harnesses, 11-repo-identity, 15-records, 16-path-safety, 17-redaction]
 touches:
   - src/dream/adapters/codex.py
@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/24-adapter-codex.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_codex.CodexAdapterTests.test_exact_repository_match test_dream_adapter_codex.CodexAdapterTests.test_similar_name_excluded test_dream_adapter_codex.CodexAdapterTests.test_ambiguous_session_excluded test_dream_adapter_codex.CodexAdapterTests.test_malformed_record_gives_partial test_dream_adapter_codex.CodexAdapterTests.test_missing_store_is_unavailable test_dream_adapter_codex.CodexAdapterTests.test_unknown_format_is_failed_not_guessed test_dream_adapter_codex.CodexAdapterTests.test_watermark_skips_processed_sessions
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:11:23Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the Codex memories and sessions of one repository
@@ -68,3 +68,13 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- Tool names are not kept. The research record gives no shape for a Codex tool call, so the adapter does not guess. It keeps the text of the user messages and of the assistant messages only. It keeps no tool output. An operator can add the shape to `docs/research/harnesses.md`; then a correction step can add the tool names.
+- The adapter opens no SQLite database. The research record gives no link from `memories_1.sqlite` to a directory.
+- The adapter does not read `memories_v2/`. The research record does not give its format. If that directory exists, the coverage is `partial` (or `unavailable` when there is no other store) and the reason names it.
+- A session matches when its real path is a work tree of the clone, or a directory below one that is not in a nested repository. A session of a different repository is counted in `excluded`, as a session with no path is.
+- A session file with an unknown first record is not read. If no session file has the known format, the status is `failed`. If some have it, the status is `partial`.
+- `collect` returns the memory records in each call. The watermark holds the sessions only.
+- The tests ran on Linux only. The Windows result comes from CI.
