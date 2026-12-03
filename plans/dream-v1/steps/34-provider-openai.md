@@ -1,6 +1,6 @@
 ---
 id: 34-provider-openai
-status: pending
+status: blocked
 depends_on: [02-research-providers, 31-provider-base]
 touches:
   - src/dream/providers/openai.py
@@ -64,4 +64,50 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Date: 2026-12-03. Status: `blocked`. No code was written. Only this file changed.
+
+### Reason
+
+The section `## OpenAI` of `docs/research/providers.md` does not have all the facts that this step needs. The step and the plan do not permit a fact from memory. The record itself says that the OpenAI section has items that are "not checked".
+
+### Missing facts that block the work
+
+An operator must add these facts to `docs/research/providers.md`, with the source URL. Then set this step to `pending` again.
+
+Standard request (`POST /v1/responses`):
+
+1. The name of the body field that sets the limit of output tokens. The record says "not checked". Without it, `send` cannot apply `max_output_tokens`.
+2. The names of the usage fields in the response (input tokens and output tokens). The record says "not checked". Without them, `ModelResult` has no token counts for the cost record.
+3. The role value (or the body field) that carries the system text. The record gives `input` as a list of `{"role": ..., "content": ...}`, with no role values.
+4. The exact shape of the `output` list: the `type` value of the message item, the name of the field that holds the text in an `output_text` part, and the name of the field that holds the text in a `refusal` part.
+
+Batch:
+
+5. `POST /v1/files`: the name of the multipart form part that holds the file, the necessary file name or content type (if any), and the name of the response field that holds the file identifier.
+6. The batch object (response of `POST /v1/batches` and `GET /v1/batches/{id}`): the name of the field that holds the batch identifier, the name of the field that holds the state, and the names of the fields that hold the request counts. The record lists the state values, not the field names.
+7. The value of `endpoint` in `POST /v1/batches` for the Responses API. The record gives `/v1/responses` only for the `url` of an input line.
+8. `GET /v1/batches`: the name of the list field in the response, the signal that more pages exist, and the value to send in `after`. `find_batch` needs these to read all pages.
+9. The limits of `metadata` (number of keys, length of a key and of a value). `find_batch` stores the label there.
+
+Capabilities:
+
+10. Batch support and structured-output support for each model (`gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol`). The record says "not checked for each model", and that the model identifiers came from an automatic summary. The capability table must come from the record.
+
+### Facts that are open but do not block
+
+- The status codes that are safe to retry: "not checked". The step permits `retryable` only for listed codes. With an empty list, no HTTP status is `retryable`. This is safe, and it makes the tool stop more frequently than necessary.
+- The key variable `OPENAI_API_KEY`: the record names it, with the note "not checked on a documentation page". The name in the record is sufficient for the code.
+- The shape of the error body for a status of 400 or more. The code can report the status code only.
+
+### Facts in the record that are sufficient
+
+The URL and the headers of the standard request, `text.format` for structured output, the shape of an input line and of the output and error lines, the names `input_file_id`, `completion_window`, `metadata`, `output_file_id` and `error_file_id`, the file download URL, the cancel URL, the batch states, the code `batch_expired`, and the idempotency method (list the batches and look for the label in `metadata`).
+
+### Plan for the next agent, after the record is complete
+
+- State map: `validating` to `submitted`; `in_progress`, `finalizing` and `cancelling` to `running`; `completed`, `failed`, `expired` and `cancelled` to the states with the same name.
+- Result map: a success line with a `completed` body is `succeeded`. An error line with the code `batch_expired` is `expired`. Other error lines are `failed`. Decide the `cancelled` result from the record (item 6).
+- Read the output file and the error file. Match each line by `custom_id`.
+- A `TransportError` in the file upload or in the batch create raises `AmbiguousSubmitError`.
+- `find_batch` gives `found` for one batch with the label, `none` for no batch, and `uncertain` for two or more.
+- Put the key only in the `Authorization` header. Do not put a header value or a response header in an error message.
