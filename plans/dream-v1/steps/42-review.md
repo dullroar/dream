@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/42-review.md
 lane: none
 gate: bash scripts/gate.sh test_dream_review.ReviewTests.test_report_sections test_dream_review.ReviewTests.test_manifest_fields test_dream_review.ReviewTests.test_diff_is_unified_and_applies test_dream_review.ReviewTests.test_result_kinds_are_distinct test_dream_review.ReviewTests.test_removal_keeps_evidence_reference test_dream_review.ReviewTests.test_context_reduction_is_called_an_estimate test_dream_review.ReviewTests.test_no_secret_in_report
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step (bash scripts/gate.sh with the 7 named tests) printed 'gate ok'. 491 tests passed, 2 skipped. Each of the 7 named tests passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:35:31Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Write the report, the action manifest and the patch
