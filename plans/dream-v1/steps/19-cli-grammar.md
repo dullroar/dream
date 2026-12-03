@@ -1,6 +1,6 @@
 ---
 id: 19-cli-grammar
-status: pending
+status: done
 depends_on: [10-config]
 touches:
   - src/dream/cli.py
@@ -21,7 +21,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_cli.CliTests.test_all_subcommands_parse test_dream_cli.CliTests.test_submit_alias test_dream_cli.CliTests.test_dream_now_entry test_dream_cli.CliTests.test_common_options test_dream_cli.CliTests.test_error_gives_exit_code test_dream_cli.CliTests.test_json_error_output
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "the gate command of this step printed 'gate ok' on 2026-12-02 (168 tests, 2 skipped)"
 ---
 
 # Define the full command grammar and one module for each command
