@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/60-adversarial.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adversarial.AdversarialTests.test_instruction_in_transcript_cannot_authorize test_dream_adversarial.AdversarialTests.test_instruction_in_memory_cannot_change_allowed_paths test_dream_adversarial.AdversarialTests.test_model_output_path_traversal_rejected test_dream_adversarial.AdversarialTests.test_model_output_symlink_target_rejected test_dream_adversarial.AdversarialTests.test_secret_fixture_never_in_any_request test_dream_adversarial.AdversarialTests.test_repo_config_cannot_widen_sources_or_budget test_dream_adversarial.AdversarialTests.test_model_output_cannot_run_a_command test_dream_adversarial.AdversarialTests.test_model_output_cannot_edit_governance_files test_dream_adversarial.AdversarialTests.test_delimiter_injection_stays_inside_evidence test_dream_adversarial.AdversarialTests.test_env_file_never_read
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: bash scripts/gate.sh with the ten named test_dream_adversarial tests: full suite 606 tests OK (2 skipped), each named test OK, context checks ok, secret guard 0 findings, gate ok. Ran again after the reopen, on the merge of the current plan/dream-v1 (7106420), which has the correction 9f85489 (no open of a restricted name in the memory directory)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:33:40Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Prove that hostile input cannot cause a transmission or a write
