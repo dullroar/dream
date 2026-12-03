@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/23-adapter-claude-code.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_exact_repository_match test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_similar_name_excluded test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_ambiguous_session_excluded test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_malformed_record_gives_partial test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_missing_store_is_unavailable test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_unknown_format_is_failed_not_guessed test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_watermark_skips_processed_sessions
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step (bash scripts/gate.sh with the 7 named tests) gave 'gate ok'. 208 tests ran, 2 skipped, 0 failed. Each named test passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:10:58Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the Claude Code memories and sessions of one repository
