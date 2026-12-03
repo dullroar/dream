@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/43-decisions.md
 lane: none
 gate: bash scripts/gate.sh test_dream_decisions.DecisionTests.test_rejected_action_not_proposed_again test_dream_decisions.DecisionTests.test_new_evidence_permits_it_again test_dream_decisions.DecisionTests.test_pending_survives_restart test_dream_decisions.DecisionTests.test_decisions_are_per_clone
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step passed (bash scripts/gate.sh with the four named tests; 510 tests OK, 2 skipped; gate ok)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:56:01Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Remember approvals and rejections across runs
