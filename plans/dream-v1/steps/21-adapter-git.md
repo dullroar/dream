@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/21-adapter-git.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_git.GitAdapterTests.test_changes_since_watermark test_dream_adapter_git.GitAdapterTests.test_rename_and_delete_reported test_dream_adapter_git.GitAdapterTests.test_repository_with_no_commit test_dream_adapter_git.GitAdapterTests.test_commit_limit
-claimed_by: ""
-claimed_at: ""
-evidence: "bash scripts/gate.sh test_dream_adapter_git.GitAdapterTests.test_changes_since_watermark test_dream_adapter_git.GitAdapterTests.test_rename_and_delete_reported test_dream_adapter_git.GitAdapterTests.test_repository_with_no_commit test_dream_adapter_git.GitAdapterTests.test_commit_limit -> gate ok (165 tests, 2 skipped; the 4 named tests pass), 2026-12-02"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:04:40Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the Git history since the last dream
