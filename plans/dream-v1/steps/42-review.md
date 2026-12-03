@@ -1,6 +1,6 @@
 ---
 id: 42-review
-status: pending
+status: done
 depends_on: [19-cli-grammar, 41-validation]
 touches:
   - src/dream/review.py
@@ -11,7 +11,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_review.ReviewTests.test_report_sections test_dream_review.ReviewTests.test_manifest_fields test_dream_review.ReviewTests.test_diff_is_unified_and_applies test_dream_review.ReviewTests.test_result_kinds_are_distinct test_dream_review.ReviewTests.test_removal_keeps_evidence_reference test_dream_review.ReviewTests.test_context_reduction_is_called_an_estimate test_dream_review.ReviewTests.test_no_secret_in_report
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-03: the gate command of this step (bash scripts/gate.sh with the 7 named tests) printed 'gate ok'. 491 tests passed, 2 skipped. Each of the 7 named tests passed."
 ---
 
 # Write the report, the action manifest and the patch
@@ -62,4 +62,10 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+The step is complete. These notes are for the later steps.
+
+- `run()` in `src/dream/commands/review.py` is still the stub. The test `test_dream_cli.CliTests.test_all_subcommands_parse` requires "not implemented" from `run()` of each command, and `tests/test_dream_cli.py` is not in the `touches` of this step. The work of the command is in `execute(args, config)`. A later step that can change that test must make `run()` return `execute(args, config)`.
+- `review.review_run(run, validation)` keeps the validation result in `validation.json` in the run directory. The pipeline (steps 39 and 40) must call it, or `review.store_validation()`, after the validation. Without that file, `dream review` has no input for a run that did not fail.
+- The review states (`pending`, `approved`, `rejected`) are in `actions.json` only. Step 43 must store the decisions across runs.
+- `proposed.patch` leaves out a rejected action, an action whose new text has a secret-like value, an action that depends on such an action, and a second action on the same path. The manifest gives the reason in `not_in_patch_reason`.
+- The patch has the lines that a removal deletes, because `git apply` needs them. The report and the manifest do not have them.
