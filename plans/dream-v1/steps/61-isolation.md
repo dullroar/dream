@@ -63,3 +63,5 @@ Blocked: the gate fails in `scripts/check_context.py`, line `FAIL check_plan.py`
 To continue: the operator must remove the overlap. For example, add `62-demo` to `depends_on` of `53-user-docs` (or the reverse), or give both steps the same serial lane. Then run the gate again. If it passes, set `status: done` and fill `evidence`. No other work remains.
 
 2026-12-03 (second run): The gate ran again. The result is the same. All tests pass (588 in the suite, and the five named tests). Only `check_plan.py` fails. Steps `53-user-docs` and `62-demo` still both have `lane: none`, both touch `docs/README.md`, and neither depends on the other. The step stays blocked until the operator removes the overlap.
+
+2026-12-03 (third run): The gate ran again. The result is the same: all tests pass, and only `check_plan.py` fails. The step files of `53-user-docs` and `62-demo` have no change on `main` since the plan was added, so the overlap is still there. The step stays blocked until the operator removes the overlap.
