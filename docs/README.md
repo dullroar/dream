@@ -5,6 +5,13 @@ Edit this index by hand. Add one line each time you add a file.
 
 | File | What it is for |
 | --- | --- |
+| [install.md](./install.md) | Install and uninstall the tool and its skills. Skill names in each agent. Windows and WSL. |
+| [configuration.md](./configuration.md) | Each configuration key, the authorization command, and the repository file that can only narrow. |
+| [sample-config.toml](./sample-config.toml) | A complete sample configuration with the decisions of the owner. |
+| [billing-and-retention.md](./billing-and-retention.md) | API billing, batch prices, the cost ceiling, and what the tool sends, stores and deletes. |
+| [review-and-rollback.md](./review-and-rollback.md) | Review, approve, reject, apply, stale runs and rollback. |
+| [adapter-limits.md](./adapter-limits.md) | What each agent adapter reads, what it cannot read, and the format versions that it knows. |
+| [scheduler.md](./scheduler.md) | Example `cron` line and Windows scheduled task for `dream collect --all`. |
 | [controls-adoption.md](./controls-adoption.md) | How the pinned controls were adopted, the receipt and the rollback. |
 | [prit.md](./prit.md) | The `/prit` skill: commit check, push, PR, merge and cleanup in five scripts. |
 | [ralph-looper.md](./ralph-looper.md) | How agents run a plan with the `ralph-looper` tool. |
