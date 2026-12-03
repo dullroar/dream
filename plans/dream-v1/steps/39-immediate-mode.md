@@ -11,9 +11,9 @@ touches:
   - plans/dream-v1/steps/39-immediate-mode.md
 lane: none
 gate: bash scripts/gate.sh test_dream_now.ImmediateModeTests.test_full_run_reaches_ready_for_review test_dream_now.ImmediateModeTests.test_failure_is_resumable test_dream_now.ImmediateModeTests.test_no_change_makes_zero_calls test_dream_now.ImmediateModeTests.test_not_authorized_makes_zero_calls test_dream_now.ImmediateModeTests.test_no_batch_method_called test_dream_now.ImmediateModeTests.test_budget_error_stops_before_phase test_dream_now.ImmediateModeTests.test_authorize_command_writes_policy
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step printed 'gate ok'. The full suite ran 487 tests with no failure (2 skipped). Each of the 7 named tests passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:32:18Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement `dream-now`: the full pipeline with standard requests
