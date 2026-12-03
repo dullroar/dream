@@ -10,9 +10,9 @@ touches:
   - plans/dream-v1/steps/15-records.md
 lane: none
 gate: bash scripts/gate.sh test_dream_records.RecordTests.test_evidence_id_is_stable test_dream_records.RecordTests.test_record_matches_schema test_dream_records.RecordTests.test_coverage_states test_dream_records.RecordTests.test_trust_order
-claimed_by: ""
-claimed_at: ""
-evidence: "gate passed 2026-12-02: bash scripts/gate.sh with the 4 named tests of RecordTests; 119 tests OK (2 skipped), gate ok"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:01:12Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Define the normalized record, the coverage report and the adapter interface
