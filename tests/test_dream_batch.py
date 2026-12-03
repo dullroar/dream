@@ -492,7 +492,8 @@ class BatchModeTests(unittest.TestCase):
             self.collect(engine.Run.open(store, runs[0]["run_id"]))
         # The batch mode does not continue a run of the immediate mode.
         self.write(self.repo, "memory/fact-0.md", "---\ngist: changed\n---\nChanged.\n")
-        now_run = self.prepared_run(store, mode=orchestrator.MODE_NOW)
+        # A full audit: the batch run saved the watermarks, so a plain start finds no new input.
+        now_run = self.prepared_run(store, mode=orchestrator.MODE_NOW, full_audit=True)
         with self.assertRaises(DreamError):
             self.collect(now_run)
         self.assertEqual(now_run.state, engine.PREPARED)
@@ -715,7 +716,8 @@ class BatchModeTests(unittest.TestCase):
         self.assertEqual(final.outcome, batch_runner.OUTCOME_READY)
 
         now_provider = FakeProvider(respond, name=PROVIDER)
-        now_run = self.prepared_run(store, mode=orchestrator.MODE_NOW)
+        # A full audit: the batch run saved the watermarks, so a plain start finds no new input.
+        now_run = self.prepared_run(store, mode=orchestrator.MODE_NOW, full_audit=True)
         self.assertNotEqual(now_run.run_id, batch_run.run_id)
         sync_runner.run_now(now_run, now_provider, self.config, identity=self.identity, table=self.table)
         self.assertEqual(now_provider.batch_calls, 0)
