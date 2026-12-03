@@ -12,9 +12,9 @@ touches:
   - plans/dream-v1/steps/40-batch-mode.md
 lane: none
 gate: bash scripts/gate.sh test_dream_batch.BatchModeTests.test_submit_returns_after_submission test_dream_batch.BatchModeTests.test_resume_does_not_submit_again test_dream_batch.BatchModeTests.test_collect_out_of_order_and_partial test_dream_batch.BatchModeTests.test_duplicate_collect_is_harmless test_dream_batch.BatchModeTests.test_expired_and_cancelled test_dream_batch.BatchModeTests.test_restart_between_phases test_dream_batch.BatchModeTests.test_no_standard_request_made test_dream_batch.BatchModeTests.test_ambiguous_submit_not_resubmitted test_dream_batch.BatchModeTests.test_downstream_phase_waits_for_upstream test_dream_batch.BatchModeTests.test_status_lists_authorized_repositories test_dream_batch.BatchModeTests.test_collect_lock_prevents_overlap test_dream_batch.BatchModeTests.test_cancel_reports_provider_outcome test_dream_batch.BatchModeTests.test_requests_equal_immediate_mode
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step (bash scripts/gate.sh with the 13 named tests) passed: 517 product tests OK (2 skipped), each named test OK, context checks ok, secret guard 0 findings, 'gate ok'."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:03:03Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement `dream`: submit, status, collect and cancel with the Batch API
