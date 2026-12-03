@@ -1,0 +1,8 @@
+{
+  "id": "file-invented-input",
+  "object": "file",
+  "bytes": 512,
+  "created_at": 1796256000,
+  "filename": "dream-batch.jsonl",
+  "purpose": "batch"
+}

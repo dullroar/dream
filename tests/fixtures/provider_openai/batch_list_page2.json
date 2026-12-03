@@ -1,0 +1,26 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "batch_invented_lost",
+      "object": "batch",
+      "status": "in_progress",
+      "metadata": {
+        "dream_label": "run-1-extract"
+      },
+      "created_at": 1796256000
+    },
+    {
+      "id": "batch_invented_other_3",
+      "object": "batch",
+      "status": "cancelled",
+      "metadata": {
+        "other_key": "run-1-extract"
+      },
+      "created_at": 1796252000
+    }
+  ],
+  "first_id": "batch_invented_lost",
+  "last_id": "batch_invented_other_3",
+  "has_more": false
+}
