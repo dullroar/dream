@@ -62,6 +62,16 @@ The owner prefers Anthropic for batch work. For this reason the Anthropic sectio
 
   The batch guide states "50% cost discount compared to synchronous APIs". The pricing page gives no percentage; it lists the batch prices.
 
+### Anthropic reference details (added 2026-12-03)
+
+These facts come from the API reference pages on 2026-12-03. Sources: <https://platform.claude.com/docs/en/api/messages/batches/list> and <https://platform.claude.com/docs/en/api/messages/batches/cancel>.
+
+- Batch list (`GET /v1/messages/batches`): query `limit` (1 to 1000, default 20), `after_id` and `before_id`. The response has `data` (a list of Message Batch objects), `has_more` (boolean), `first_id` and `last_id` (each a string or null). For the next page, send `after_id` with the value of `last_id`, while `has_more` is true.
+- Order of the list: the most recently created batch is first. Thus `find_batch` can stop at the first batch whose `created_at` is before `submitted_after`.
+- Message Batch object: `type` (`message_batch`), `id`, `processing_status`, `request_counts`, `results_url` (string or null), and the times `created_at`, `expires_at`, `ended_at`, `cancel_initiated_at`, `archived_at`. Each time is an RFC 3339 text in UTC, for example `2024-08-20T18:37:24.100435Z`. `created_at` and `expires_at` are always present. The other times can be null.
+- `request_counts` has `processing`, `succeeded`, `errored`, `canceled` and `expired` (integers). The sum of the five values is the number of requests in the batch at all times. The four values other than `processing` are zero until the full batch ends.
+- Cancel (`POST /v1/messages/batches/{id}/cancel`): the response is the Message Batch object. Read `processing_status` from it. The example on the page shows `in_progress`, thus do not assume `canceling` in the response. A cancel does not always give cancelled requests.
+
 ### OpenAI reference details (added 2026-12-03)
 
 These facts come from the API reference pages on 2026-12-03. They replace each "not checked" note above for the same item.
