@@ -1,6 +1,6 @@
 ---
 id: 18-policy
-status: pending
+status: done
 depends_on: [10-config, 11-repo-identity]
 touches:
   - src/dream/policy.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_policy.PolicyTests.test_default_deny test_dream_policy.PolicyTests.test_authorize_then_allowed test_dream_policy.PolicyTests.test_repo_config_cannot_authorize test_dream_policy.PolicyTests.test_clone_with_same_remote_not_authorized test_dream_policy.PolicyTests.test_provider_must_match test_dream_policy.PolicyTests.test_revoke
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02: the gate command of this step printed 'gate ok'. 125 tests ran (2 skipped), 16 of them in test_dream_policy. The 6 named tests passed."
 ---
 
 # Deny cloud submission until the user authorizes the repository and the provider
