@@ -1,6 +1,6 @@
 ---
 id: 60-adversarial
-status: pending
+status: done
 depends_on: [27-adapter-imported, 40-batch-mode, 44-apply]
 touches:
   - tests/test_dream_adversarial.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_adversarial.AdversarialTests.test_instruction_in_transcript_cannot_authorize test_dream_adversarial.AdversarialTests.test_instruction_in_memory_cannot_change_allowed_paths test_dream_adversarial.AdversarialTests.test_model_output_path_traversal_rejected test_dream_adversarial.AdversarialTests.test_model_output_symlink_target_rejected test_dream_adversarial.AdversarialTests.test_secret_fixture_never_in_any_request test_dream_adversarial.AdversarialTests.test_repo_config_cannot_widen_sources_or_budget test_dream_adversarial.AdversarialTests.test_model_output_cannot_run_a_command test_dream_adversarial.AdversarialTests.test_model_output_cannot_edit_governance_files test_dream_adversarial.AdversarialTests.test_delimiter_injection_stays_inside_evidence test_dream_adversarial.AdversarialTests.test_env_file_never_read
 claimed_by: ""
 claimed_at: ""
-evidence: "2026-12-03: bash scripts/gate.sh with the ten named test_dream_adversarial tests: full suite 600 tests OK (2 skipped), each named test OK, context checks ok, secret guard 0 findings, gate ok. Ran after a merge of plan/dream-v1, which has the correction 9f85489 (no open of a restricted name in the memory directory)."
+evidence: "2026-12-03: bash scripts/gate.sh with the ten named test_dream_adversarial tests: full suite 606 tests OK (2 skipped), each named test OK, context checks ok, secret guard 0 findings, gate ok. Ran again after the reopen, on the merge of the current plan/dream-v1 (7106420), which has the correction 9f85489 (no open of a restricted name in the memory directory)."
 ---
 
 # Prove that hostile input cannot cause a transmission or a write
@@ -62,6 +62,8 @@ Set `status: done`. Fill `evidence` with the gate command, the result and the da
 If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
+
+Reopen check (2026-12-03): the operator reopened the step on the current plan branch. The gate passes again with 606 tests. No change to the test file was necessary.
 
 Status: done (2026-12-03). The correction commit 9f85489 is in `plan/dream-v1`. This branch merged `plan/dream-v1`, and the gate passes. The notes below are the history of the block.
 
