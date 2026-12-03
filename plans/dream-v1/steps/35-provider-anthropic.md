@@ -77,6 +77,8 @@ Status on 2026-12-03: **blocked** on missing facts in `docs/research/providers.m
 
 An operator must add these facts to the section `## Anthropic` of the record. Then an agent can finish this step.
 
+A second agent examined the record again on 2026-12-03. The record has no change since the first commit of the repository, so the four facts are still missing. The step stays blocked. A new run of this step cannot finish it until the record changes. `bash scripts/gate.sh test_dream_provider_anthropic` gave `gate ok` again.
+
 ### Done
 
 - `src/dream/providers/anthropic.py`: `capabilities`, `send`, `submit_batch`, `batch_status`, `batch_results` and `cancel_batch` are complete, from the record only.
