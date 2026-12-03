@@ -1,6 +1,6 @@
 ---
 id: 26-adapter-earlier-dreams
-status: pending
+status: done
 depends_on: [12-state-store, 15-records]
 touches:
   - src/dream/adapters/earlier_dreams.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/26-adapter-earlier-dreams.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_earlier.EarlierDreamsAdapterTests.test_rejected_and_accepted_returned test_dream_adapter_earlier.EarlierDreamsAdapterTests.test_other_repository_not_returned test_dream_adapter_earlier.EarlierDreamsAdapterTests.test_no_history
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:13:04Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the decisions of earlier dreams for the repository
