@@ -1,6 +1,6 @@
 ---
 id: 40-batch-mode
-status: pending
+status: done
 depends_on: [39-immediate-mode]
 touches:
   - src/dream/batch_runner.py
@@ -12,9 +12,9 @@ touches:
   - plans/dream-v1/steps/40-batch-mode.md
 lane: none
 gate: bash scripts/gate.sh test_dream_batch.BatchModeTests.test_submit_returns_after_submission test_dream_batch.BatchModeTests.test_resume_does_not_submit_again test_dream_batch.BatchModeTests.test_collect_out_of_order_and_partial test_dream_batch.BatchModeTests.test_duplicate_collect_is_harmless test_dream_batch.BatchModeTests.test_expired_and_cancelled test_dream_batch.BatchModeTests.test_restart_between_phases test_dream_batch.BatchModeTests.test_no_standard_request_made test_dream_batch.BatchModeTests.test_ambiguous_submit_not_resubmitted test_dream_batch.BatchModeTests.test_downstream_phase_waits_for_upstream test_dream_batch.BatchModeTests.test_status_lists_authorized_repositories test_dream_batch.BatchModeTests.test_collect_lock_prevents_overlap test_dream_batch.BatchModeTests.test_cancel_reports_provider_outcome test_dream_batch.BatchModeTests.test_requests_equal_immediate_mode
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:03:03Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement `dream`: submit, status, collect and cancel with the Batch API
@@ -73,3 +73,9 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- The batch ledger is the file `batches.json` in the run directory. It records the label, the submit time, the request identifiers, the state and the batch identifier of each batch. `engine.ARTIFACT_NAMES` does not list it, thus the manifest does not hash it.
+- A submit that is not confirmed sets the error column of the phase to `submit not confirmed`. The phase states of `engine` have no such state.
+- The stale mark is a field `stale` on a validated action or on a rejected entry. It comes from `git diff --name-only <run head>`. Nothing persists it.
