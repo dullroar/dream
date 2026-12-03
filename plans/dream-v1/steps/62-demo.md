@@ -11,9 +11,9 @@ touches:
   - plans/dream-v1/steps/62-demo.md
 lane: none
 gate: bash scripts/gate.sh test_dream_demo.DemoTests.test_demo_reconciles_three_agent_sources_and_nested_memory test_dream_demo.DemoTests.test_demo_patch_applies test_dream_demo.DemoTests.test_demo_makes_no_network_call test_dream_demo.DemoTests.test_demo_finds_each_planted_case
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step passed (596 product tests OK, 2 skipped; the 4 required tests OK; context checks and secret guard ok; 'gate ok')."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:28:55Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Build the synthetic demonstration
