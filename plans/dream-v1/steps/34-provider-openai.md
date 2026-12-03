@@ -1,6 +1,6 @@
 ---
 id: 34-provider-openai
-status: pending
+status: blocked
 depends_on: [02-research-providers, 31-provider-base]
 touches:
   - src/dream/providers/openai.py
