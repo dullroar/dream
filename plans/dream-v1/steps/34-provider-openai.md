@@ -66,6 +66,8 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 Date: 2026-12-03. Status: `blocked`. No code was written. Only this file changed.
 
+Second check on 2026-12-03 by another agent: `docs/research/providers.md` did not change after the first check (its only commit is the initial one). The 10 missing facts below are still missing. The step stays `blocked`. Do not start this step again until the record changes.
+
 ### Reason
 
 The section `## OpenAI` of `docs/research/providers.md` does not have all the facts that this step needs. The step and the plan do not permit a fact from memory. The record itself says that the OpenAI section has items that are "not checked".
