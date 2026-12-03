@@ -1,6 +1,6 @@
 ---
 id: 50-doctor
-status: pending
+status: done
 depends_on: [18-policy, 19-cli-grammar, 31-provider-base, 32-pricing-budget]
 touches:
   - src/dream/commands/doctor.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_doctor.DoctorTests.test_reports_each_section test_dream_doctor.DoctorTests.test_key_value_never_printed test_dream_doctor.DoctorTests.test_missing_adapter_reported test_dream_doctor.DoctorTests.test_exit_code_when_a_check_fails test_dream_doctor.DoctorTests.test_no_network_call
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-03: the gate command of this step passed (gate ok; full suite 519 tests OK, 2 skipped; the five named tests OK)."
 ---
 
 # Implement `dream doctor`
@@ -85,3 +85,5 @@ After the correction:
 
 1. Run the gate of this step.
 2. Set `status: done` and fill `evidence`.
+
+Result on 2026-12-03: the operator corrected `tests/test_dream_cli.py` (commit 634b177). The gate passes. The step is done.
