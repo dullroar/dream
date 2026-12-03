@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/24-adapter-codex.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_codex.CodexAdapterTests.test_exact_repository_match test_dream_adapter_codex.CodexAdapterTests.test_similar_name_excluded test_dream_adapter_codex.CodexAdapterTests.test_ambiguous_session_excluded test_dream_adapter_codex.CodexAdapterTests.test_malformed_record_gives_partial test_dream_adapter_codex.CodexAdapterTests.test_missing_store_is_unavailable test_dream_adapter_codex.CodexAdapterTests.test_unknown_format_is_failed_not_guessed test_dream_adapter_codex.CodexAdapterTests.test_watermark_skips_processed_sessions
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step printed 'gate ok' on Linux. 209 tests ran in the full discovery (2 skipped, both from earlier steps), and each of the 7 named tests passed. test_dream_adapter_codex has 17 tests."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:11:23Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the Codex memories and sessions of one repository
