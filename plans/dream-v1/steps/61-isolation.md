@@ -7,9 +7,9 @@ touches:
   - plans/dream-v1/steps/61-isolation.md
 lane: none
 gate: bash scripts/gate.sh test_dream_isolation.IsolationTests.test_two_repositories_with_same_name test_dream_isolation.IsolationTests.test_two_clones_of_one_remote test_dream_isolation.IsolationTests.test_worktree_shares_sessions_of_its_clone_only test_dream_isolation.IsolationTests.test_authorized_repository_does_not_authorize_other test_dream_isolation.IsolationTests.test_no_record_of_other_repository_in_requests
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: gate command from this file passed (gate ok). Full suite 601 tests OK (2 skipped); the five named isolation tests OK; check_plan.py ok."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:33:30Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Prove that no data crosses between repositories
