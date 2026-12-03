@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/37-phases.md
 lane: none
 gate: bash scripts/gate.sh test_dream_phases.PhaseTests.test_extract_one_request_per_chunk test_dream_phases.PhaseTests.test_escalation_by_criteria test_dream_phases.PhaseTests.test_same_model_for_all_phases test_dream_phases.PhaseTests.test_budget_checked_before_each_phase test_dream_phases.PhaseTests.test_critique_is_optional test_dream_phases.PhaseTests.test_retry_only_failed_retryable test_dream_phases.PhaseTests.test_retry_limit test_dream_phases.PhaseTests.test_invalid_output_is_failed_request
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step gave 'gate ok'. 388 tests passed (2 skipped), and each of the 8 named tests passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:41:45Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Run the extract, consolidate and critique phases over any transport
