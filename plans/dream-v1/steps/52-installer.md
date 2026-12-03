@@ -64,4 +64,7 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- 2026-12-03: the work is complete. The gate command of this step passed: 575 tests OK (2 skipped), each named test OK, `gate ok`.
+- The status stays `pending` in this branch. With `status: done` here, `check_plan.py` fails with a touch overlap between later steps that become ready together. The driver records `done` and the evidence when it merges.
+- The skills install to `~/.claude/skills` and `~/.agents/skills` (recommendation 1 in `docs/research/harnesses.md`).
+- The tests use `--no-venv`. The venv mode (`pip install`) needs the network. Step `71-harness-check` covers it.
