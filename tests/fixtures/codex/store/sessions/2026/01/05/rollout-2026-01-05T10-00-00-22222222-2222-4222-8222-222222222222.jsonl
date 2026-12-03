@@ -1,0 +1,5 @@
+{"timestamp":"2026-01-05T10:00:00.000Z","type":"session_meta","payload":{"id":"22222222-2222-4222-8222-222222222222","cwd":"/work/demo","cli_version":"0.169.0","timestamp":"2026-01-05T10:00:00.000Z","git":{"branch":"main"}}}
+{"timestamp":"2026-01-05T10:00:00.500Z","type":"turn_context","payload":{"cwd":"/work/demo"}}
+{"timestamp":"2026-01-05T10:00:01.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Why does the build fail?"}]}}
+{"timestamp":"2026-01-05T10:00:04.000Z","type":"event_msg","payload":{"type":"invented_event","detail":"not a message"}}
+{"timestamp":"2026-01-05T10:00:08.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"The build needs the file config/build.toml."}]}}
