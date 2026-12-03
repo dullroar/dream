@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/28-snapshot.md
 lane: none
 gate: bash scripts/gate.sh test_dream_snapshot.SnapshotTests.test_same_input_same_snapshot_hash test_dream_snapshot.SnapshotTests.test_changed_file_in_delta_only test_dream_snapshot.SnapshotTests.test_prompt_version_change_invalidates test_dream_snapshot.SnapshotTests.test_no_change_detected test_dream_snapshot.SnapshotTests.test_missing_adapter_reported
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step passed (287 tests OK, 2 skipped; the 5 named tests OK; gate ok)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:19:31Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Take a snapshot of all sources and find what changed since the last dream
