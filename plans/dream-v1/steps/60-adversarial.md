@@ -1,6 +1,6 @@
 ---
 id: 60-adversarial
-status: blocked
+status: pending
 depends_on: [27-adapter-imported, 40-batch-mode, 44-apply]
 touches:
   - tests/test_dream_adversarial.py
