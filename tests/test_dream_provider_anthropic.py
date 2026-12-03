@@ -5,12 +5,14 @@ import copy
 import json
 import logging
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 from dream.errors import UsageError
 from dream.providers.anthropic import (
     API_VERSION,
     KEY_VARIABLE,
+    MAX_LIST_PAGES,
     AnthropicProvider,
 )
 from dream.providers.base import (
@@ -19,6 +21,10 @@ from dream.providers.base import (
     BATCH_EXPIRED,
     BATCH_FAILED,
     BATCH_RUNNING,
+    LOOKUP_FOUND,
+    LOOKUP_NONE,
+    LOOKUP_UNCERTAIN,
+    BatchLookup,
     RESULT_CANCELLED,
     RESULT_EXPIRED,
     RESULT_FAILED,
@@ -37,6 +43,9 @@ SCHEMA = {
     "required": ["answer"],
     "additionalProperties": False,
 }
+# The values of `created_at` of the two batches in `batch_list.json`.
+CREATED_NEW = "2026-11-20T18:37:24.100435+00:00"
+CREATED_OLD = "2026-11-19T09:00:00+00:00"
 
 
 def _fixture(name: str) -> bytes:
@@ -94,6 +103,15 @@ def _batch(processing_status: str, **counts: int) -> HttpResponse:
     }
     data["request_counts"].update(counts)
     return _ok(json.dumps(data).encode("utf-8"))
+
+
+def _epoch(text: str) -> float:
+    return datetime.fromisoformat(text).timestamp()
+
+
+def _list_page(batches: list, has_more: bool = False, last_id: str | None = None) -> HttpResponse:
+    page = {"data": batches, "has_more": has_more, "first_id": None, "last_id": last_id}
+    return _ok(json.dumps(page).encode("utf-8"))
 
 
 class AnthropicProviderTests(unittest.TestCase):
@@ -197,14 +215,17 @@ class AnthropicProviderTests(unittest.TestCase):
             _ok(_fixture("batch.json")),
             _batch("in_progress", processing=1),
             _ok(_fixture("results.jsonl")),
-            _ok(_fixture("batch.json")),
-            _batch("canceling", processing=1),
+            # The cancel response is the batch object. Its status can be `in_progress`.
+            _batch("in_progress", processing=1),
+            _ok(_fixture("batch_list.json")),
         )
         batch_id = provider.submit_batch([_request()], "label")
         provider.batch_status(batch_id)
         provider.batch_results(batch_id)
         status = provider.cancel_batch(batch_id)
         self.assertEqual(status.state, BATCH_RUNNING)
+        self.assertEqual((status.total, status.pending), (1, 1))
+        provider.find_batch("label", _epoch(CREATED_NEW) - 60.0, 3)
         base = "https://api.anthropic.com/v1/messages/batches"
         self.assertEqual(
             [(call["method"], call["url"]) for call in transport.calls],
@@ -213,9 +234,24 @@ class AnthropicProviderTests(unittest.TestCase):
                 ("GET", base + "/msgbatch_invented01"),
                 ("GET", base + "/msgbatch_invented01/results"),
                 ("POST", base + "/msgbatch_invented01/cancel"),
-                ("GET", base + "/msgbatch_invented01"),
+                ("GET", base + "?limit=100"),
             ],
         )
+
+    def test_cancel_reads_the_state_from_the_response(self) -> None:
+        cases = [
+            ("canceling", {"processing": 3}, BATCH_RUNNING),
+            ("ended", {"succeeded": 1, "canceled": 2}, BATCH_CANCELLED),
+            # A cancel does not always give cancelled requests.
+            ("ended", {"succeeded": 3}, BATCH_COMPLETED),
+        ]
+        for processing_status, counts, state in cases:
+            with self.subTest(processing_status=processing_status, counts=counts):
+                provider, transport = self._provider(_batch(processing_status, **counts))
+                status = provider.cancel_batch("msgbatch_invented01")
+                self.assertEqual(status.state, state)
+                self.assertEqual(status.total, 3)
+                self.assertEqual(len(transport.calls), 1)
 
     def test_results_matched_by_request_id(self) -> None:
         provider, _ = self._provider(_ok(_fixture("results.jsonl")))
@@ -304,6 +340,115 @@ class AnthropicProviderTests(unittest.TestCase):
         self.assertNotIsInstance(caught.exception, AmbiguousSubmitError)
         self.assertFalse(caught.exception.retryable)
 
+    def test_find_batch_after_lost_response(self) -> None:
+        # The submit loses its response. The server stored the batch.
+        provider, transport = self._provider(
+            TransportError("POST https://api.anthropic.com/v1/messages/batches failed: TimeoutError"),
+            _ok(_fixture("batch_list.json")),
+        )
+        requests = [_request("req-a"), _request("req-b"), _request("req-c")]
+        submitted_after = _epoch(CREATED_NEW) - 30.0
+        with self.assertRaises(AmbiguousSubmitError):
+            provider.submit_batch(requests, "run-1-extract")
+        lookup = provider.find_batch("run-1-extract", submitted_after, len(requests))
+        self.assertEqual(lookup.outcome, LOOKUP_FOUND)
+        self.assertEqual(lookup.batch_id, "msgbatch_invented01")
+        # One submit and one list call. The provider did not submit again.
+        self.assertEqual(
+            [(call["method"], call["url"]) for call in transport.calls],
+            [
+                ("POST", "https://api.anthropic.com/v1/messages/batches"),
+                ("GET", "https://api.anthropic.com/v1/messages/batches?limit=100"),
+            ],
+        )
+        self.assertIsNone(transport.calls[1]["body"])
+        self.assertEqual(transport.calls[1]["headers"]["x-api-key"], self.key)
+        self.assertEqual(transport.calls[1]["headers"]["anthropic-version"], API_VERSION)
+        # A batch that was created exactly at the submit time is a candidate.
+        provider, _ = self._provider(_ok(_fixture("batch_list.json")))
+        lookup = provider.find_batch("run-1-extract", _epoch(CREATED_NEW), 3)
+        self.assertEqual(lookup, BatchLookup.found("msgbatch_invented01"))
+
+    def test_find_batch_none_when_no_batch_is_new(self) -> None:
+        # The server did not store the batch: all batches are older than the submit.
+        provider, transport = self._provider(_ok(_fixture("batch_list.json")))
+        lookup = provider.find_batch("label", _epoch(CREATED_NEW) + 1.0, 3)
+        self.assertEqual(lookup.outcome, LOOKUP_NONE)
+        self.assertEqual(lookup.batch_id, "")
+        self.assertEqual(len(transport.calls), 1)
+        # An empty list also gives `none`.
+        provider, _ = self._provider(_list_page([]))
+        self.assertEqual(provider.find_batch("label", 0.0, 3).outcome, LOOKUP_NONE)
+
+    def test_find_batch_uncertain_cases(self) -> None:
+        new = _epoch(CREATED_NEW)
+        both = json.loads(_fixture("batch_list.json"))["data"]
+        no_id = copy.deepcopy(both[0])
+        del no_id["id"]
+        bad_time = copy.deepcopy(both[0])
+        bad_time["created_at"] = "invented text"
+        no_zone = copy.deepcopy(both[0])
+        no_zone["created_at"] = "2026-11-20T18:37:24"
+        cases = [
+            # The request count is different.
+            ("count", _ok(_fixture("batch_list.json")), new - 30.0, 4),
+            # Two batches are at or after the submit time.
+            ("two", _ok(_fixture("batch_list.json")), _epoch(CREATED_OLD) - 30.0, 3),
+            ("no id", _list_page([no_id]), new - 30.0, 3),
+            ("bad time", _list_page([bad_time]), new - 30.0, 3),
+            ("no zone", _list_page([no_zone]), new - 30.0, 3),
+            ("not a batch", _list_page(["text"]), new - 30.0, 3),
+            ("no data", _ok(b'{"has_more": false}'), new - 30.0, 3),
+            ("no has_more", _ok(json.dumps({"data": [both[0]]}).encode("utf-8")), new - 30.0, 3),
+            ("no last_id", _list_page([both[0]], has_more=True, last_id=None), new - 30.0, 3),
+        ]
+        for name, response, submitted_after, count in cases:
+            with self.subTest(case=name):
+                provider, _ = self._provider(response)
+                lookup = provider.find_batch("label", submitted_after, count)
+                self.assertEqual(lookup.outcome, LOOKUP_UNCERTAIN)
+                self.assertEqual(lookup.batch_id, "")
+
+    def test_find_batch_reads_the_next_page(self) -> None:
+        both = json.loads(_fixture("batch_list.json"))["data"]
+        provider, transport = self._provider(
+            _list_page([both[0]], has_more=True, last_id="msgbatch_invented01"),
+            _list_page([both[1]]),
+        )
+        lookup = provider.find_batch("label", _epoch(CREATED_NEW) - 30.0, 3)
+        self.assertEqual(lookup, BatchLookup.found("msgbatch_invented01"))
+        base = "https://api.anthropic.com/v1/messages/batches"
+        self.assertEqual(
+            [call["url"] for call in transport.calls],
+            [base + "?limit=100", base + "?limit=100&after_id=msgbatch_invented01"],
+        )
+        # A second new batch on the next page makes the answer uncertain.
+        newer = copy.deepcopy(both[0])
+        newer["id"] = "msgbatch_invented02"
+        provider, _ = self._provider(
+            _list_page([newer], has_more=True, last_id="msgbatch_invented02"),
+            _list_page(both),
+        )
+        lookup = provider.find_batch("label", _epoch(CREATED_NEW) - 30.0, 3)
+        self.assertEqual(lookup.outcome, LOOKUP_UNCERTAIN)
+
+    def test_find_batch_stops_after_the_page_limit(self) -> None:
+        both = json.loads(_fixture("batch_list.json"))["data"]
+        page = _list_page([both[0]], has_more=True, last_id="msgbatch_invented01")
+        provider, transport = self._provider(*[page] * (MAX_LIST_PAGES + 1))
+        lookup = provider.find_batch("label", _epoch(CREATED_NEW) - 30.0, 3)
+        self.assertEqual(lookup.outcome, LOOKUP_UNCERTAIN)
+        self.assertEqual(len(transport.calls), MAX_LIST_PAGES)
+
+    def test_find_batch_list_failure_is_an_error(self) -> None:
+        provider, _ = self._provider(HttpResponse(529, {}, _fixture("error.json")))
+        with self.assertRaises(ProviderError) as caught:
+            provider.find_batch("label", 0.0, 3)
+        self.assertTrue(caught.exception.retryable)
+        provider, _ = self._provider(_ok(b"not json"))
+        with self.assertRaises(ProviderError):
+            provider.find_batch("label", 0.0, 3)
+
     def test_retryable_only_for_recorded_statuses(self) -> None:
         cases = [
             (400, {}, False),
@@ -343,6 +488,8 @@ class AnthropicProviderTests(unittest.TestCase):
             (lambda p: p.batch_status("msgbatch_invented01"), HttpResponse(404, {}, echo_body)),
             (lambda p: p.batch_results("msgbatch_invented01"), HttpResponse(404, {}, echo_body)),
             (lambda p: p.cancel_batch("msgbatch_invented01"), HttpResponse(409, {}, echo_body)),
+            (lambda p: p.find_batch("label", 0.0, 1), HttpResponse(401, {}, echo_body)),
+            (lambda p: p.find_batch("label", 0.0, 1), leak),
         ]
         messages = []
         with self.assertLogs(level=logging.DEBUG) as logs:
@@ -371,6 +518,7 @@ class AnthropicProviderTests(unittest.TestCase):
             lambda p: p.batch_status("msgbatch_invented01"),
             lambda p: p.batch_results("msgbatch_invented01"),
             lambda p: p.cancel_batch("msgbatch_invented01"),
+            lambda p: p.find_batch("label", 0.0, 1),
         ]
         for environ in ({}, {KEY_VARIABLE: ""}, {KEY_VARIABLE: "   "}):
             for action in actions:

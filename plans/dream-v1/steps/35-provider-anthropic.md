@@ -1,6 +1,6 @@
 ---
 id: 35-provider-anthropic
-status: pending
+status: done
 depends_on: [02-research-providers, 31-provider-base]
 touches:
   - src/dream/providers/anthropic.py
@@ -11,7 +11,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_provider_anthropic.AnthropicProviderTests.test_standard_request_shape test_dream_provider_anthropic.AnthropicProviderTests.test_batch_submit_shape test_dream_provider_anthropic.AnthropicProviderTests.test_results_matched_by_request_id test_dream_provider_anthropic.AnthropicProviderTests.test_error_and_expired_items_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_states_mapped test_dream_provider_anthropic.AnthropicProviderTests.test_ambiguous_submit_raises test_dream_provider_anthropic.AnthropicProviderTests.test_find_batch_after_lost_response test_dream_provider_anthropic.AnthropicProviderTests.test_key_never_in_error_or_log test_dream_provider_anthropic.AnthropicProviderTests.test_missing_key_is_clear_error
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "gate passed 2026-12-03 (gate ok): the gate command of this step, 9 required tests OK; bash scripts/gate.sh test_dream_provider_anthropic also gave gate ok (23 tests)"
 ---
 
 # Implement the Anthropic provider
@@ -64,9 +64,18 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-Status on 2026-12-03: **blocked** on missing facts in `docs/research/providers.md`. That file is outside `touches`.
+Status on 2026-12-03: **done**. The record now has the batch list facts, and `find_batch` is complete. The gate passes.
 
-### Missing facts
+The new facts are in the part "Anthropic reference details (added 2026-12-03)" of `docs/research/providers.md`. That part is below the heading `## OpenAI` in the file, not below `## Anthropic`. Its title and its sources show that it is for Anthropic, so this step used it. An operator can move the part.
+
+### Completed in the last run
+
+- `find_batch` lists the batches with `GET /v1/messages/batches?limit=100` and reads the next pages with `after_id` while `has_more` is true. It stops at the first batch whose `created_at` is before `submitted_after`. No batch at or after that time gives `none`. One such batch whose total of `request_counts` equals `request_count` gives `found`. Each other case gives `uncertain`: two or more such batches, a different count, a list item that the method cannot read, or more than 20 pages.
+- `cancel_batch` now makes one call. It reads the state from the cancel response, which is the batch object.
+- New fixture `batch_list.json`. `batch.json` now has `type`, `created_at`, `expires_at` and `archived_at`.
+- The test `test_find_batch_after_lost_response` and 6 more tests for `find_batch` and the cancel.
+
+### History: facts that were missing before 2026-12-03
 
 `find_batch` must list the batches and compare `created_at` (item "Idempotency" of the record). The record does not have these facts:
 
@@ -79,22 +88,15 @@ An operator must add these facts to the section `## Anthropic` of the record. Th
 
 A second agent examined the record again on 2026-12-03. The record has no change since the first commit of the repository, so the four facts are still missing. The step stays blocked. A new run of this step cannot finish it until the record changes. `bash scripts/gate.sh test_dream_provider_anthropic` gave `gate ok` again.
 
-### Done
-
-- `src/dream/providers/anthropic.py`: `capabilities`, `send`, `submit_batch`, `batch_status`, `batch_results` and `cancel_batch` are complete, from the record only.
-- `find_batch` is a placeholder. It makes no call and returns `BatchLookup.uncertain()`, which is the safe answer.
-- `tests/test_dream_provider_anthropic.py` has 8 of the 9 required tests and 8 more tests. All pass. `bash scripts/gate.sh test_dream_provider_anthropic` gave `gate ok`.
-- Fixtures are in `tests/fixtures/provider_anthropic/`. `batch.json` has no `created_at` and no `expires_at`, because the record does not give their format.
-
 ### Remains
 
-- Implement `find_batch` with the rule of the record: no batch at or after `submitted_after` gives `none`; one such batch whose total of `request_counts` equals `request_count` gives `found`; any other case gives `uncertain`. The provider does not know the state store, so the caller must check that the batch is not known.
-- Add a fixture for the batch list and the test `test_find_batch_after_lost_response`. The gate of the step fails until this test exists.
-- Then set `status: done` and fill `evidence`.
+- Nothing in this step.
 
 ### Decisions to examine
 
 - `submit_batch` raises `AmbiguousSubmitError` for a transport failure, for the HTTP statuses 408 and 500 or more, and for a 200 answer without a batch identifier. The server possibly stored the batch in these cases.
-- `cancel_batch` reads the state with a second call (`GET` of the batch), because the record does not give the response body of the cancel endpoint.
+- `find_batch` compares the local time `submitted_after` with the server time `created_at`, with no tolerance. The record gives no tolerance. If the local clock is ahead of the server clock, the answer can be `none` for a batch that the server stored, and a second submit can follow. The caller (step 40) can subtract a margin from `submitted_after`. A margin gives `uncertain` more frequently, which is the safe direction.
+- `find_batch` does not know the state store. The caller must check that a `found` batch is not a batch that the store already knows. When an adopted batch ends, the caller must check its `custom_id` values, as the record says.
+- `find_batch` raises `ProviderError` when the list call fails (an HTTP error, or a body that is not JSON). It gives `uncertain` when the list is JSON and a necessary field is missing or not valid.
 - An `ended` batch maps to `cancelled` if a request was cancelled, else to `expired` if a request expired, else to `failed` if no request succeeded and one or more failed, else to `completed`. `canceling` maps to `running`.
 - A result with the stop reason `max_tokens` or `refusal` is a `failed` result that keeps its token counts.

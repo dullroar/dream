@@ -1,7 +1,7 @@
 """The Anthropic provider. It calls the official REST API through the injected transport.
 
-All API facts in this module come from the section "Anthropic" of
-`docs/research/providers.md`. The module does not import a vendor SDK and does not log.
+All API facts in this module come from the section "Anthropic" and the part "Anthropic
+reference details" of `docs/research/providers.md`. The module does not import a vendor SDK and does not log.
 The API key goes only into the request header. It never goes into an error message.
 """
 from __future__ import annotations
@@ -9,7 +9,9 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import datetime
 from typing import Any, Mapping, Sequence
+from urllib.parse import urlencode
 
 from dream.errors import UsageError
 from dream.providers.base import (
@@ -63,6 +65,12 @@ RETRYABLE_ERROR_TYPES = frozenset({"conflict_error", "api_error", "timeout_error
 # With these stop reasons the output can fail the schema.
 BAD_STOP_REASONS = frozenset({"max_tokens", "refusal"})
 
+# The batch list. `limit` can be 1 to 1000. The newest batch is first, so the search
+# usually ends on the first page. The page limit stops a search that does not end.
+LIST_PAGE_LIMIT = 100
+MAX_LIST_PAGES = 20
+
+_COUNT_NAMES = ("processing", "succeeded", "errored", "canceled", "expired")
 _BATCH_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 _REDACTED = "<redacted>"
 _MAX_MESSAGE_CHARS = 300
@@ -153,9 +161,43 @@ class AnthropicProvider(Provider):
         return batch_id
 
     def find_batch(self, label: str, submitted_after: float, request_count: int) -> BatchLookup:
-        # NOT COMPLETE. The research record does not give the body of the batch list or
-        # the format of `created_at`. See "Resume notes" in the step file. Until the record
-        # has these facts, the safe answer is `uncertain`: the tool stops and asks the user.
+        """Find the batch of an unclear submit from the list of the batches.
+
+        The API has no label on a batch, so `label` is not used. The list has the newest
+        batch first. A candidate is a batch whose `created_at` is at or after
+        `submitted_after`. No candidate gives `none`. One candidate whose total of
+        `request_counts` equals `request_count` gives `found`. Each other case gives
+        `uncertain`, also a list that the method cannot read fully. The provider does not
+        know the state store: the caller must check that the found batch is not known.
+        """
+        candidates: list[dict[str, Any]] = []
+        after_id = ""
+        for _ in range(MAX_LIST_PAGES):
+            query = {"limit": str(LIST_PAGE_LIMIT)}
+            if after_id:
+                query["after_id"] = after_id
+            response = self._call("GET", BATCHES_PATH + "?" + urlencode(query))
+            if response.status != 200:
+                raise self._http_error("the batch list request", response)
+            page = self._json(response, "the batch list request")
+            batches = page.get("data")
+            if not isinstance(batches, list):
+                return BatchLookup.uncertain()
+            for batch in batches:
+                created_at = _timestamp(batch.get("created_at")) if isinstance(batch, dict) else None
+                if created_at is None:
+                    return BatchLookup.uncertain()
+                if created_at < submitted_after:
+                    # All batches after this one in the list are older.
+                    return _lookup(candidates, request_count)
+                candidates.append(batch)
+            has_more = page.get("has_more")
+            if has_more is False:
+                return _lookup(candidates, request_count)
+            after_id = page.get("last_id")
+            if has_more is not True or not isinstance(after_id, str) or not after_id:
+                return BatchLookup.uncertain()
+        # Too many pages. The method did not see the full list.
         return BatchLookup.uncertain()
 
     def batch_status(self, batch_id: str) -> BatchStatus:
@@ -191,10 +233,11 @@ class AnthropicProvider(Provider):
         return results
 
     def cancel_batch(self, batch_id: str) -> BatchStatus:
+        # The response is the batch object. Its status is not always `canceling`.
         response = self._call("POST", _batch_path(batch_id) + "/cancel")
         if response.status != 200:
             raise self._http_error("the batch cancel request", response)
-        return self.batch_status(batch_id)
+        return _batch_status(batch_id, self._json(response, "the batch cancel request"))
 
     # Internal.
 
@@ -264,6 +307,38 @@ def _batch_path(batch_id: str) -> str:
     if not isinstance(batch_id, str) or not _BATCH_ID_PATTERN.match(batch_id):
         raise ProviderError("the batch identifier is not valid")
     return "%s/%s" % (BATCHES_PATH, batch_id)
+
+
+def _timestamp(value: Any) -> float | None:
+    """Change an RFC 3339 text with a time zone to seconds since the epoch. None if not valid."""
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        return None
+    return moment.timestamp()
+
+
+def _lookup(candidates: list[dict[str, Any]], request_count: int) -> BatchLookup:
+    """Give the answer of `find_batch` for the batches at or after the submit time."""
+    if not candidates:
+        return BatchLookup.none()
+    if len(candidates) > 1:
+        return BatchLookup.uncertain()
+    batch = candidates[0]
+    batch_id = batch.get("id")
+    counts = batch.get("request_counts")
+    if not isinstance(batch_id, str) or not _BATCH_ID_PATTERN.match(batch_id):
+        return BatchLookup.uncertain()
+    if not isinstance(counts, dict):
+        return BatchLookup.uncertain()
+    total = sum(_count(counts.get(name)) for name in _COUNT_NAMES)
+    if total != request_count:
+        return BatchLookup.uncertain()
+    return BatchLookup.found(batch_id)
 
 
 def _message_body(request: ModelRequest) -> dict[str, Any]:
