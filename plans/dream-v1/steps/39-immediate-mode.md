@@ -1,6 +1,6 @@
 ---
 id: 39-immediate-mode
-status: pending
+status: done
 depends_on: [19-cli-grammar, 31-provider-base, 38-orchestrator, 41-validation]
 touches:
   - src/dream/sync_runner.py
@@ -11,9 +11,9 @@ touches:
   - plans/dream-v1/steps/39-immediate-mode.md
 lane: none
 gate: bash scripts/gate.sh test_dream_now.ImmediateModeTests.test_full_run_reaches_ready_for_review test_dream_now.ImmediateModeTests.test_failure_is_resumable test_dream_now.ImmediateModeTests.test_no_change_makes_zero_calls test_dream_now.ImmediateModeTests.test_not_authorized_makes_zero_calls test_dream_now.ImmediateModeTests.test_no_batch_method_called test_dream_now.ImmediateModeTests.test_budget_error_stops_before_phase test_dream_now.ImmediateModeTests.test_authorize_command_writes_policy
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:32:18Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement `dream-now`: the full pipeline with standard requests
@@ -66,3 +66,9 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- `commands/now.py` and `commands/authorize.py` have the function `execute()`, which does the work. `run()` is still the stub in each file, as in `commands/purge.py`. The test `test_dream_cli.CliTests.test_all_subcommands_parse` requires the stub, and `tests/test_dream_cli.py` is not in the `touches` of this step. A later step that can change that test must make `run()` return `execute(args, config)`.
+- `sync_runner.run_now(run, provider, config=None, *, identity=None, table=None, lock_held=False)` returns a `NowResult`. It takes the repository lock and calls `policy.check` before it sends a request. It does not save a watermark and it does not store the validated actions: the artifact names of a run are fixed in `engine.py`. The review step can call `validation.validate_actions` again.
+- A provider call that raises a `ProviderError` which is not retryable leaves the request open. The next call of `run_now` sends that request again.
