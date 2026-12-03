@@ -1,6 +1,6 @@
 ---
 id: 27-adapter-imported
-status: pending
+status: done
 depends_on: [15-records, 16-path-safety, 17-redaction]
 touches:
   - src/dream/adapters/imported.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_adapter_imported.ImportedAdapterTests.test_import_has_provenance test_dream_adapter_imported.ImportedAdapterTests.test_file_outside_import_directory_refused test_dream_adapter_imported.ImportedAdapterTests.test_unknown_format_is_failed
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "bash scripts/gate.sh test_dream_adapter_imported.ImportedAdapterTests.test_import_has_provenance test_dream_adapter_imported.ImportedAdapterTests.test_file_outside_import_directory_refused test_dream_adapter_imported.ImportedAdapterTests.test_unknown_format_is_failed: gate ok, 248 tests, 2 skipped, 2026-12-02"
 ---
 
 # Read an export file that the user supplies
