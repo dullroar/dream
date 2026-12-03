@@ -1,6 +1,6 @@
 ---
 id: 52-installer
-status: pending
+status: done
 depends_on: [51-skills]
 touches:
   - scripts/install.sh
@@ -10,9 +10,9 @@ touches:
   - plans/dream-v1/steps/52-installer.md
 lane: none
 gate: bash scripts/gate.sh test_dream_install.InstallTests.test_install_twice_gives_same_result test_dream_install.InstallTests.test_existing_foreign_skill_kept_and_reported test_dream_install.InstallTests.test_alternative_name_option test_dream_install.InstallTests.test_uninstall_removes_only_our_files test_dream_install.InstallTests.test_no_scheduler_entry_made test_dream_install.InstallTests.test_files_are_copies_not_links test_dream_install.InstallTests.test_target_repository_not_changed test_dream_install.InstallTests.test_dry_run_writes_nothing
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:12:55Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Write the installer and the uninstaller
