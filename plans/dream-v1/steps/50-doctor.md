@@ -1,6 +1,6 @@
 ---
 id: 50-doctor
-status: pending
+status: blocked
 depends_on: [18-policy, 19-cli-grammar, 31-provider-base, 32-pricing-budget]
 touches:
   - src/dream/commands/doctor.py
