@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/25-adapter-copilot.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_copilot.CopilotAdapterTests.test_exact_repository_match test_dream_adapter_copilot.CopilotAdapterTests.test_similar_name_excluded test_dream_adapter_copilot.CopilotAdapterTests.test_ambiguous_session_excluded test_dream_adapter_copilot.CopilotAdapterTests.test_malformed_record_gives_partial test_dream_adapter_copilot.CopilotAdapterTests.test_missing_store_is_unavailable test_dream_adapter_copilot.CopilotAdapterTests.test_unknown_format_is_failed_not_guessed test_dream_adapter_copilot.CopilotAdapterTests.test_watermark_skips_processed_sessions test_dream_adapter_copilot.CopilotAdapterTests.test_server_memory_reported_not_accessible
-claimed_by: ""
-claimed_at: ""
-evidence: "the gate command of this step passed on 2026-12-02: 256 tests OK (2 skipped), the 8 named tests OK, gate ok"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:16:07Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the GitHub Copilot memories and sessions of one repository
