@@ -1,6 +1,6 @@
 ---
 id: 61-isolation
-status: pending
+status: done
 depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 39-immediate-mode]
 touches:
   - tests/test_dream_isolation.py
@@ -9,7 +9,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_isolation.IsolationTests.test_two_repositories_with_same_name test_dream_isolation.IsolationTests.test_two_clones_of_one_remote test_dream_isolation.IsolationTests.test_worktree_shares_sessions_of_its_clone_only test_dream_isolation.IsolationTests.test_authorized_repository_does_not_authorize_other test_dream_isolation.IsolationTests.test_no_record_of_other_repository_in_requests
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-03: gate command from this file passed (gate ok). Full suite 601 tests OK (2 skipped); the five named isolation tests OK; check_plan.py ok."
 ---
 
 # Prove that no data crosses between repositories
@@ -65,3 +65,5 @@ To continue: the operator must remove the overlap. For example, add `62-demo` to
 2026-12-03 (second run): The gate ran again. The result is the same. All tests pass (588 in the suite, and the five named tests). Only `check_plan.py` fails. Steps `53-user-docs` and `62-demo` still both have `lane: none`, both touch `docs/README.md`, and neither depends on the other. The step stays blocked until the operator removes the overlap.
 
 2026-12-03 (third run): The gate ran again. The result is the same: all tests pass, and only `check_plan.py` fails. The step files of `53-user-docs` and `62-demo` have no change on `main` since the plan was added, so the overlap is still there. The step stays blocked until the operator removes the overlap.
+
+2026-12-03 (fourth run): The step was reopened on the current plan branch. The overlap is removed. The gate passes. The step is done.
