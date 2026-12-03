@@ -1,6 +1,6 @@
 ---
 id: 19-cli-grammar
-status: pending
+status: done
 depends_on: [10-config]
 touches:
   - src/dream/cli.py
@@ -19,9 +19,9 @@ touches:
   - plans/dream-v1/steps/19-cli-grammar.md
 lane: none
 gate: bash scripts/gate.sh test_dream_cli.CliTests.test_all_subcommands_parse test_dream_cli.CliTests.test_submit_alias test_dream_cli.CliTests.test_dream_now_entry test_dream_cli.CliTests.test_common_options test_dream_cli.CliTests.test_error_gives_exit_code test_dream_cli.CliTests.test_json_error_output
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:05:02Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Define the full command grammar and one module for each command
