@@ -1,6 +1,6 @@
 ---
 id: 23-adapter-claude-code
-status: pending
+status: done
 depends_on: [01-research-harnesses, 11-repo-identity, 15-records, 16-path-safety, 17-redaction]
 touches:
   - src/dream/adapters/claude_code.py
@@ -11,7 +11,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_exact_repository_match test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_similar_name_excluded test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_ambiguous_session_excluded test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_malformed_record_gives_partial test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_missing_store_is_unavailable test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_unknown_format_is_failed_not_guessed test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_watermark_skips_processed_sessions
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02: the gate command of this step (bash scripts/gate.sh with the 7 named tests) gave 'gate ok'. 208 tests ran, 2 skipped, 0 failed. Each named test passed."
 ---
 
 # Read the Claude Code memories and sessions of one repository
@@ -68,3 +68,11 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- The adapter keeps no tool output. The research record does not give the fields of a `tool_result` block, so the adapter does not read them.
+- A memory directory with no session that has a path is accepted when its name is equal to the observed name of a work tree path. `Coverage.reason` then says that the match is not exact. Step `61-isolation` can decide if this rule must be stricter.
+- A memory directory that has sessions of this clone and of a different location is excluded.
+- `collect` returns all memory records each time. It returns only the sessions that are new or changed against the watermark.
+- The tests ran on Linux only. The directory name rule (`/` and `.` become `-`) is verified for POSIX paths only.
