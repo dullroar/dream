@@ -18,7 +18,7 @@ from typing import Any
 
 from dream import engine, orchestrator, policy, pricing, repo_identity, sync_runner
 from dream.config import REPO_CONFIG_FILE_NAME, Config, merge_repo_config, require_models
-from dream.errors import EXIT_FAILED, EXIT_NOT_IMPLEMENTED, EXIT_OK, DreamError, UsageError
+from dream.errors import EXIT_FAILED, EXIT_OK, UsageError
 from dream.provider_select import get_provider
 from dream.state import StateStore
 
@@ -104,4 +104,4 @@ def execute(
 
 
 def run(args: argparse.Namespace, config: Config) -> int:
-    raise DreamError("not implemented", EXIT_NOT_IMPLEMENTED)
+    return execute(args, config)

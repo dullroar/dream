@@ -17,7 +17,7 @@ from typing import Any
 
 from dream import policy, repo_identity
 from dream.config import PROVIDERS, REPO_CONFIG_FILE_NAME, Config, merge_repo_config
-from dream.errors import EXIT_NOT_IMPLEMENTED, EXIT_OK, DreamError, UsageError
+from dream.errors import EXIT_OK, UsageError
 from dream.policy import CLASSIFICATIONS
 
 # The configuration sources that read session transcripts of an agent.
@@ -112,4 +112,4 @@ def execute(args: argparse.Namespace, config: Config) -> int:
 
 
 def run(args: argparse.Namespace, config: Config) -> int:
-    raise DreamError("not implemented", EXIT_NOT_IMPLEMENTED)
+    return execute(args, config)

@@ -21,7 +21,7 @@ from typing import Any
 
 from dream import engine, repo_identity, review
 from dream.config import Config
-from dream.errors import EXIT_NOT_IMPLEMENTED, EXIT_OK, DreamError, UsageError
+from dream.errors import EXIT_OK, DreamError, UsageError
 from dream.state import StateStore
 
 
@@ -102,4 +102,4 @@ def execute(args: argparse.Namespace, config: Config) -> int:
 
 
 def run(args: argparse.Namespace, config: Config) -> int:
-    raise DreamError("not implemented", EXIT_NOT_IMPLEMENTED)
+    return execute(args, config)
