@@ -77,6 +77,8 @@ Necessary correction (operator, or a correction step with `tests/test_dream_cli.
 
 - In `test_all_subcommands_parse`, do the "not implemented" assertion only for the commands that are stubs, or remove that assertion. Do not call the real `run` of an implemented command in this test.
 
+Second check on 2026-12-03 by another agent: the gate result is the same (460 tests, 1 failure, 2 skips). No branch has a later change to `tests/test_dream_cli.py`. The step stays blocked. There is no correct change inside `touches` that makes the gate pass.
+
 After the correction:
 
 1. Run the gate of this step.
