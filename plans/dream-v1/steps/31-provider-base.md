@@ -1,6 +1,6 @@
 ---
 id: 31-provider-base
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/providers/base.py
@@ -10,9 +10,9 @@ touches:
   - plans/dream-v1/steps/31-provider-base.md
 lane: none
 gate: bash scripts/gate.sh test_dream_provider_fake.FakeProviderTests.test_sync_request test_dream_provider_fake.FakeProviderTests.test_batch_results_out_of_order test_dream_provider_fake.FakeProviderTests.test_batch_partial_and_expired test_dream_provider_fake.FakeProviderTests.test_ambiguous_submit_then_found test_dream_provider_fake.FakeProviderTests.test_calls_are_counted_by_kind test_dream_provider_fake.FakeProviderTests.test_cancel
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:22:47Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Define the provider interface, the HTTP transport and a fake provider
