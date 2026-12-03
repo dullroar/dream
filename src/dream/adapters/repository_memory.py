@@ -39,6 +39,7 @@ _EXCLUDED_REASONS = frozenset(
         pathsafe.REASON_SYMLINK_OUTSIDE,
         pathsafe.REASON_NOT_REGULAR,
         pathsafe.REASON_BINARY,
+        pathsafe.REASON_RESTRICTED,
     }
 )
 

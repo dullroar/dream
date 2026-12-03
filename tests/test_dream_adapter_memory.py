@@ -5,12 +5,14 @@ All files are synthetic. Each test uses a temporary directory.
 from __future__ import annotations
 
 import dataclasses
+import io
 import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from dream import pathsafe
 from dream.adapters import load_adapters, repository_memory
@@ -160,6 +162,30 @@ class MemoryAdapterTests(unittest.TestCase):
         self.assertEqual(coverage.read, 3)
 
     @needs_symlink
+    def test_restricted_file_never_opened(self):
+        value = "ENV-" + "VALUE-" + "0123456789"
+        write(self.memory / "fact.md", "fact\n")
+        write(self.memory / ".env", f"SETTING={value}\n")
+        write(self.memory / "sub" / ".env.local", f"SETTING={value}\n")
+        opened = []
+        real_open = io.open
+
+        def spy(file, *args, **kwargs):
+            opened.append(os.path.basename(os.fspath(file)))
+            return real_open(file, *args, **kwargs)
+
+        # Path.read_bytes and the binary check both open through io.open.
+        with mock.patch("io.open", spy), mock.patch("builtins.open", spy):
+            delta = ADAPTER.collect_delta(self.context())
+
+        self.assertIn("fact.md", opened)
+        self.assertEqual([record.locator for record in delta.records], ["memory/fact.md"])
+        self.assertNotIn(".env", opened)
+        self.assertNotIn(".env.local", opened)
+        self.assertNotIn(".env", delta.watermark)
+        self.assertEqual(delta.coverage.status, "complete")
+        self.assertEqual((delta.coverage.found, delta.coverage.read, delta.coverage.excluded), (3, 1, 2))
+
     def test_symlink_outside_not_followed(self):
         marker = "content outside the repository"
         write(self.outside / "private.txt", marker + "\n")
