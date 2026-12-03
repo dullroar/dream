@@ -1,0 +1,2 @@
+{"kind":"prompt","id":"f1","session":"88888888-8888-4888-8888-888888888888","directory":"/work/demo","at":"2026-01-10T09:00:00.000Z","body":{"text":"A new format that the adapter does not know."}}
+{"kind":"answer","id":"f2","session":"88888888-8888-4888-8888-888888888888","directory":"/work/demo","at":"2026-01-10T09:00:04.000Z","body":{"text":"The adapter must not guess the fields."}}
