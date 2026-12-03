@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/44-apply.md
 lane: none
 gate: bash scripts/gate.sh test_dream_apply.ApplyTests.test_needs_explicit_selection test_dream_apply.ApplyTests.test_unapproved_action_refused test_dream_apply.ApplyTests.test_changed_head_revalidates test_dream_apply.ApplyTests.test_changed_target_refused test_dream_apply.ApplyTests.test_dirty_other_files_untouched test_dream_apply.ApplyTests.test_all_or_nothing test_dream_apply.ApplyTests.test_only_allowed_paths test_dream_apply.ApplyTests.test_no_commit_and_no_push test_dream_apply.ApplyTests.test_rollback_instructions test_dream_apply.ApplyTests.test_dependency_order test_dream_apply.ApplyTests.test_index_check_reported
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: bash scripts/gate.sh with the 11 named tests of test_dream_apply. Result: 557 tests OK (2 skipped), each named test OK, gate ok."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:08:53Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Apply approved actions after a new validation
