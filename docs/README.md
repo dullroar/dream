@@ -11,6 +11,7 @@ Edit this index by hand. Add one line each time you add a file.
 | [billing-and-retention.md](./billing-and-retention.md) | API billing, batch prices, the cost ceiling, and what the tool sends, stores and deletes. |
 | [review-and-rollback.md](./review-and-rollback.md) | Review, approve, reject, apply, stale runs and rollback. |
 | [adapter-limits.md](./adapter-limits.md) | What each agent adapter reads, what it cannot read, and the format versions that it knows. |
+| [demo.md](./demo.md) | The synthetic demonstration: run the full pipeline with a fake provider and no network call. |
 | [scheduler.md](./scheduler.md) | Example `cron` line and Windows scheduled task for `dream collect --all`. |
 | [controls-adoption.md](./controls-adoption.md) | How the pinned controls were adopted, the receipt and the rollback. |
 | [prit.md](./prit.md) | The `/prit` skill: commit check, push, PR, merge and cleanup in five scripts. |
