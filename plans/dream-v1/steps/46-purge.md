@@ -1,6 +1,6 @@
 ---
 id: 46-purge
-status: pending
+status: done
 depends_on: [19-cli-grammar, 36-run-engine]
 touches:
   - src/dream/retention.py
@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/46-purge.md
 lane: none
 gate: bash scripts/gate.sh test_dream_purge.PurgeTests.test_old_artifacts_removed test_dream_purge.PurgeTests.test_unfinished_run_kept test_dream_purge.PurgeTests.test_decisions_kept test_dream_purge.PurgeTests.test_dry_run_lists_only
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:24:38Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Delete old local artifacts on request
@@ -56,4 +56,9 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+The step is done. One item remains for the operator. It is outside the `touches` of this step.
+
+- `src/dream/commands/purge.py` has the function `execute(args, config)`. It does the full work of the command. The tests call it.
+- `run()` in that module is still the stub. Thus the command `dream purge` reports "not implemented" to the user.
+- Cause: `tests/test_dream_cli.py`, test `test_all_subcommands_parse` (step 19-cli-grammar), requires that `run()` of each command raises "not implemented". The gate runs that test. This step cannot change that file.
+- Correction: a step with `tests/test_dream_cli.py` in its `touches` must permit a command that is implemented. Then change `run()` to `return execute(args, config)`. Each other command step has the same problem.
