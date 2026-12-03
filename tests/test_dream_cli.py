@@ -43,6 +43,11 @@ class CliTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
         return patcher.start()
 
+    def record_stub(self, *commands):
+        """Make `run` of each command raise "not implemented", as a stub does."""
+        for command in commands:
+            self.record_run(command).side_effect = DreamError("not implemented", EXIT_NOT_IMPLEMENTED)
+
     def test_all_subcommands_parse(self):
         self.assertEqual(tuple(cli.COMMANDS), ALL_COMMANDS)
         for name in ALL_COMMANDS:
@@ -52,11 +57,7 @@ class CliTests(unittest.TestCase):
                 module = cli.command_module(name)
                 self.assertTrue(callable(module.configure))
                 self.assertTrue(callable(module.run))
-                # The stub of this step reports "not implemented" with its exit code.
-                with self.assertRaises(DreamError) as caught:
-                    module.run(args, Config())
-                self.assertEqual(caught.exception.exit_code, EXIT_NOT_IMPLEMENTED)
-                self.assertEqual(str(caught.exception), "not implemented")
+                # Do not call the real `run` here: a command step implements it, and it reads the home directory.
 
     def test_submit_alias(self):
         self.assertEqual(cli.parse_args([]).command, "submit")
@@ -92,6 +93,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(run.call_count, 2)
 
     def test_dream_now_stub_is_not_implemented(self):
+        self.record_stub("now")
         code, out, err = self.call([], entry=cli.main_now)
         self.assertEqual(code, EXIT_NOT_IMPLEMENTED)
         self.assertEqual(out, "")
@@ -174,6 +176,7 @@ class CliTests(unittest.TestCase):
                 self.assertIn("usage:", err)
 
     def test_error_gives_exit_code(self):
+        self.record_stub("status")
         code, out, err = self.call(["status"])
         self.assertEqual(code, EXIT_NOT_IMPLEMENTED)
         self.assertEqual(out, "")
@@ -205,6 +208,7 @@ class CliTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_json_error_output(self):
+        self.record_stub("status", "submit", "now")
         for argv in (["status", "--json"], ["--json"]):
             with self.subTest(argv=argv):
                 code, out, err = self.call(argv)
