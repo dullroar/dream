@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/22-adapter-documents.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_documents.DocumentsAdapterTests.test_instruction_files_found test_dream_adapter_documents.DocumentsAdapterTests.test_trust_classes test_dream_adapter_documents.DocumentsAdapterTests.test_skipped_directories test_dream_adapter_documents.DocumentsAdapterTests.test_restricted_file_excluded
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step (bash scripts/gate.sh with the four required tests) gave 'gate ok'. The full suite ran 203 tests, OK, 2 skipped. Each required test ran by name, OK."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:07:54Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read the instructions, skills and documents of the repository
