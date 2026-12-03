@@ -1,6 +1,6 @@
 ---
 id: 35-provider-anthropic
-status: blocked
+status: pending
 depends_on: [02-research-providers, 31-provider-base]
 touches:
   - src/dream/providers/anthropic.py
