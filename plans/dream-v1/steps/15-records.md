@@ -1,6 +1,6 @@
 ---
 id: 15-records
-status: pending
+status: done
 depends_on: [14-schema-check]
 touches:
   - src/dream/records.py
@@ -12,7 +12,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_records.RecordTests.test_evidence_id_is_stable test_dream_records.RecordTests.test_record_matches_schema test_dream_records.RecordTests.test_coverage_states test_dream_records.RecordTests.test_trust_order
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "gate passed 2026-12-02: bash scripts/gate.sh with the 4 named tests of RecordTests; 119 tests OK (2 skipped), gate ok"
 ---
 
 # Define the normalized record, the coverage report and the adapter interface
