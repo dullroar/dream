@@ -16,9 +16,9 @@ touches:
   - plans/dream-v1/steps/53-user-docs.md
 lane: none
 gate: bash scripts/gate.sh test_dream_docs.DocsTests.test_sample_config_loads test_dream_docs.DocsTests.test_each_document_exists_and_is_indexed test_dream_docs.DocsTests.test_documents_name_the_required_topics
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: bash scripts/gate.sh test_dream_docs.DocsTests.test_sample_config_loads test_dream_docs.DocsTests.test_each_document_exists_and_is_indexed test_dream_docs.DocsTests.test_documents_name_the_required_topics -> gate ok (all product tests pass, 3 named tests pass)"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:20:33Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Write the user documents and the sample configuration
