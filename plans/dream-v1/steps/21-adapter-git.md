@@ -1,6 +1,6 @@
 ---
 id: 21-adapter-git
-status: pending
+status: done
 depends_on: [11-repo-identity, 15-records]
 touches:
   - src/dream/adapters/git_history.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_adapter_git.GitAdapterTests.test_changes_since_watermark test_dream_adapter_git.GitAdapterTests.test_rename_and_delete_reported test_dream_adapter_git.GitAdapterTests.test_repository_with_no_commit test_dream_adapter_git.GitAdapterTests.test_commit_limit
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "bash scripts/gate.sh test_dream_adapter_git.GitAdapterTests.test_changes_since_watermark test_dream_adapter_git.GitAdapterTests.test_rename_and_delete_reported test_dream_adapter_git.GitAdapterTests.test_repository_with_no_commit test_dream_adapter_git.GitAdapterTests.test_commit_limit -> gate ok (165 tests, 2 skipped; the 4 named tests pass), 2026-12-02"
 ---
 
 # Read the Git history since the last dream
@@ -57,3 +57,10 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- The configuration has no key for the commit limit, and `src/dream/config.py` is not in the `touches` of this step. The adapter reads `limits.max_git_commits` if the configuration has it. If not, it uses the default of 200 commits. A later step can add the key `max_git_commits` to the `Limits` class in `config.py`. No change to the adapter is necessary.
+- The content of a record is JSON text with the keys `commit`, `date`, `subject`, `added`, `changed`, `renamed` and `deleted`. The records are in the order from the oldest commit to the newest commit. `deleted_and_renamed(records)` needs this order.
+- With no watermark, the commits that are older than the limit are counted in `excluded` and the status is `complete`. With a watermark and more commits than the limit, the status is `partial`.
+- A watermark that exists but is not in the history of HEAD is treated as a history rewrite, the same as a watermark that does not exist.
