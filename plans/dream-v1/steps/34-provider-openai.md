@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/34-provider-openai.md
 lane: none
 gate: bash scripts/gate.sh test_dream_provider_openai.OpenAIProviderTests.test_standard_request_shape test_dream_provider_openai.OpenAIProviderTests.test_batch_submit_shape test_dream_provider_openai.OpenAIProviderTests.test_results_matched_by_request_id test_dream_provider_openai.OpenAIProviderTests.test_error_and_expired_items_mapped test_dream_provider_openai.OpenAIProviderTests.test_states_mapped test_dream_provider_openai.OpenAIProviderTests.test_ambiguous_submit_raises test_dream_provider_openai.OpenAIProviderTests.test_find_batch_after_lost_response test_dream_provider_openai.OpenAIProviderTests.test_key_never_in_error_or_log test_dream_provider_openai.OpenAIProviderTests.test_missing_key_is_clear_error
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step printed 'gate ok'. 396 tests ran (2 skipped), and each of the 9 named tests passed."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:47:23Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Implement the OpenAI provider
