@@ -1,0 +1,5 @@
+{
+  "type": "error",
+  "error": {"type": "authentication_error", "message": "Invented authentication message."},
+  "request_id": "req_invented09"
+}

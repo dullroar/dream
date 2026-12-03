@@ -1,6 +1,6 @@
 ---
 id: 35-provider-anthropic
-status: pending
+status: blocked
 depends_on: [02-research-providers, 31-provider-base]
 touches:
   - src/dream/providers/anthropic.py
@@ -64,4 +64,35 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Status on 2026-12-03: **blocked** on missing facts in `docs/research/providers.md`. That file is outside `touches`.
+
+### Missing facts
+
+`find_batch` must list the batches and compare `created_at` (item "Idempotency" of the record). The record does not have these facts:
+
+1. The response body of `GET /v1/messages/batches`: the name of the field that holds the list of batch objects.
+2. The pagination of that list: the field that tells if a next page exists, and the value to send as `after_id`.
+3. The order of the list (newest first or oldest first). This decides if one page of 20 is sufficient.
+4. The format of `created_at` in a batch object (for example an RFC 3339 text or a number), so that the code can compare it with `submitted_after`.
+
+An operator must add these facts to the section `## Anthropic` of the record. Then an agent can finish this step.
+
+### Done
+
+- `src/dream/providers/anthropic.py`: `capabilities`, `send`, `submit_batch`, `batch_status`, `batch_results` and `cancel_batch` are complete, from the record only.
+- `find_batch` is a placeholder. It makes no call and returns `BatchLookup.uncertain()`, which is the safe answer.
+- `tests/test_dream_provider_anthropic.py` has 8 of the 9 required tests and 8 more tests. All pass. `bash scripts/gate.sh test_dream_provider_anthropic` gave `gate ok`.
+- Fixtures are in `tests/fixtures/provider_anthropic/`. `batch.json` has no `created_at` and no `expires_at`, because the record does not give their format.
+
+### Remains
+
+- Implement `find_batch` with the rule of the record: no batch at or after `submitted_after` gives `none`; one such batch whose total of `request_counts` equals `request_count` gives `found`; any other case gives `uncertain`. The provider does not know the state store, so the caller must check that the batch is not known.
+- Add a fixture for the batch list and the test `test_find_batch_after_lost_response`. The gate of the step fails until this test exists.
+- Then set `status: done` and fill `evidence`.
+
+### Decisions to examine
+
+- `submit_batch` raises `AmbiguousSubmitError` for a transport failure, for the HTTP statuses 408 and 500 or more, and for a 200 answer without a batch identifier. The server possibly stored the batch in these cases.
+- `cancel_batch` reads the state with a second call (`GET` of the batch), because the record does not give the response body of the cancel endpoint.
+- An `ended` batch maps to `cancelled` if a request was cancelled, else to `expired` if a request expired, else to `failed` if no request succeeded and one or more failed, else to `completed`. `canceling` maps to `running`.
+- A result with the stop reason `max_tokens` or `refusal` is a `failed` result that keeps its token counts.

@@ -1,0 +1,6 @@
+{"custom_id": "req-c", "result": {"type": "expired"}}
+{"custom_id": "req-b", "result": {"type": "errored", "error": {"type": "error", "error": {"type": "invalid_request_error", "message": "Invented validation message."}, "request_id": "req_invented02"}}}
+{"custom_id": "req-e", "result": {"type": "errored", "error": {"type": "error", "error": {"type": "overloaded_error", "message": "Invented overload message."}, "request_id": "req_invented05"}}}
+{"custom_id": "req-a", "result": {"type": "succeeded", "message": {"content": [{"type": "text", "text": "{\"answer\": \"for a\"}"}], "stop_reason": "end_turn", "usage": {"input_tokens": 11, "output_tokens": 7}}}}
+{"custom_id": "req-d", "result": {"type": "canceled"}}
+{"custom_id": "req-f", "result": {"type": "succeeded", "message": {"content": [{"type": "text", "text": "{\"answer\": \"for"}], "stop_reason": "max_tokens", "usage": {"input_tokens": 13, "output_tokens": 9}}}}
