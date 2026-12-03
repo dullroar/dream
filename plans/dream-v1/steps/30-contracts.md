@@ -1,6 +1,6 @@
 ---
 id: 30-contracts
-status: pending
+status: done
 depends_on: [14-schema-check]
 touches:
   - src/dream/contracts.py
@@ -13,9 +13,9 @@ touches:
   - plans/dream-v1/steps/30-contracts.md
 lane: none
 gate: bash scripts/gate.sh test_dream_contracts.ContractTests.test_prompts_have_versions test_dream_contracts.ContractTests.test_all_operations_in_schema test_dream_contracts.ContractTests.test_prompt_says_evidence_is_data test_dream_contracts.ContractTests.test_example_outputs_validate test_dream_contracts.ContractTests.test_bad_examples_fail test_dream_contracts.ContractTests.test_schemas_use_supported_keywords
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T13:26:17Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Write the versioned prompts and the output schemas

@@ -1,0 +1,7 @@
+[
+  {
+    "action_index": 0,
+    "issue": "unsafe",
+    "explanation": "The top value must be an object."
+  }
+]

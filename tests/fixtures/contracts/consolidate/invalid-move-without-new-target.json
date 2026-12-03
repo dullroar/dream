@@ -1,0 +1,17 @@
+{
+  "actions": [
+    {
+      "operation": "optimize",
+      "kind": "move",
+      "target": "memory/notes.md",
+      "new_target": "",
+      "content": "",
+      "rationale": "A move must give the new path.",
+      "evidence_ids": ["E-00000000000000d1"],
+      "risk": "low",
+      "confidence": 0.8,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    }
+  ]
+}

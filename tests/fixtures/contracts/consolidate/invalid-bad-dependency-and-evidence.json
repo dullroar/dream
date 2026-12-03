@@ -1,0 +1,17 @@
+{
+  "actions": [
+    {
+      "operation": "remember",
+      "kind": "add",
+      "target": "memory/a.md",
+      "new_target": "",
+      "content": "text\n",
+      "rationale": "The evidence identifier has a bad form and the dependency is negative.",
+      "evidence_ids": ["not-an-identifier"],
+      "risk": "low",
+      "confidence": 0.9,
+      "depends_on": [-1],
+      "conflicts_needing_human": []
+    }
+  ]
+}

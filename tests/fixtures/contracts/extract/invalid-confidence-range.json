@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "operation": "forget",
+      "statement": "The confidence is larger than 1.",
+      "evidence_ids": ["E-00000000000000a1"],
+      "confidence": 7,
+      "uncertainty": ""
+    }
+  ]
+}

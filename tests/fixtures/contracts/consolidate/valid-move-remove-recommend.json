@@ -1,0 +1,43 @@
+{
+  "actions": [
+    {
+      "operation": "optimize",
+      "kind": "move",
+      "target": "memory/notes.md",
+      "new_target": "memory/build/notes.md",
+      "content": "",
+      "rationale": "The folder memory/build has the other build facts.",
+      "evidence_ids": ["E-00000000000000d1"],
+      "risk": "low",
+      "confidence": 0.8,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    },
+    {
+      "operation": "forget",
+      "kind": "remove",
+      "target": "memory/old-runner.md",
+      "new_target": "",
+      "content": "",
+      "rationale": "The commit history shows that the old runner was deleted.",
+      "evidence_ids": ["E-00000000000000d2"],
+      "risk": "high",
+      "confidence": 0.75,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    },
+    {
+      "operation": "automate",
+      "kind": "recommend",
+      "target": "scripts/build_indexes.py",
+      "new_target": "",
+      "content": "",
+      "rationale": "Three sessions made the index by hand. Add a check mode to the script.",
+      "evidence_ids": ["E-00000000000000d3", "E-00000000000000d4", "E-00000000000000d5"],
+      "risk": "low",
+      "confidence": 0.6,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    }
+  ]
+}

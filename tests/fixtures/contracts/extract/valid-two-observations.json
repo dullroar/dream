@@ -1,0 +1,18 @@
+{
+  "observations": [
+    {
+      "operation": "remember",
+      "statement": "The gate script must run before a step is recorded as done.",
+      "evidence_ids": ["E-00000000000000a1", "E-00000000000000a2"],
+      "confidence": 0.9,
+      "uncertainty": ""
+    },
+    {
+      "operation": "reconcile",
+      "statement": "One memory says that the tests use pytest. The test files use unittest.",
+      "evidence_ids": ["E-00000000000000b1"],
+      "confidence": 0.5,
+      "uncertainty": "It is not known if a second test runner was removed."
+    }
+  ]
+}

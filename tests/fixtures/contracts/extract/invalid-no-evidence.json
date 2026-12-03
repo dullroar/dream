@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "operation": "remember",
+      "statement": "A claim that has no evidence identifier.",
+      "evidence_ids": [],
+      "confidence": 0.9,
+      "uncertainty": ""
+    }
+  ]
+}
