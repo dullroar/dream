@@ -1,6 +1,6 @@
 ---
 id: 50-doctor
-status: pending
+status: blocked
 depends_on: [18-policy, 19-cli-grammar, 31-provider-base, 32-pricing-budget]
 touches:
   - src/dream/commands/doctor.py
@@ -57,4 +57,27 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Status: blocked on 2026-12-03. The step needs a change in a file outside its `touches`.
+
+What is done:
+
+- `src/dream/commands/doctor.py` has all the checks of this step.
+- `tests/test_dream_doctor.py` has the five required tests and 12 more tests. All 17 tests pass: `PYTHONPATH=src:tests python3 -m unittest -q test_dream_doctor`.
+
+What blocks the gate:
+
+- The gate runs all tests first. One test of step `19-cli-grammar` fails: `test_dream_cli.CliTests.test_all_subcommands_parse`, subtest `command='doctor'`.
+- File: `tests/test_dream_cli.py`, lines 55 to 59. For each command, the test calls `module.run(args, Config())` and requires a `DreamError` with the text "not implemented".
+- Reason: this test requires that each command module is a stub. A real `doctor.run` returns an exit code and raises no error. The two requirements cannot be true at the same time. Each later command step has the same conflict.
+- All other tests pass (460 tests, 1 failure, 2 skips).
+
+A second defect in the same test: with a real `doctor.run`, the test runs the doctor checks against the real home directory, because `CliTests` does not replace the home directory. This is against the rule "No test reads or writes the real home". The correction below removes this call.
+
+Necessary correction (operator, or a correction step with `tests/test_dream_cli.py` in its `touches`):
+
+- In `test_all_subcommands_parse`, do the "not implemented" assertion only for the commands that are stubs, or remove that assertion. Do not call the real `run` of an implemented command in this test.
+
+After the correction:
+
+1. Run the gate of this step.
+2. Set `status: done` and fill `evidence`.
