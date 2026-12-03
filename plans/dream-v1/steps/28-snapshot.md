@@ -1,6 +1,6 @@
 ---
 id: 28-snapshot
-status: pending
+status: done
 depends_on: [12-state-store, 20-adapter-memory, 21-adapter-git, 22-adapter-documents, 26-adapter-earlier-dreams]
 touches:
   - src/dream/snapshot.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/28-snapshot.md
 lane: none
 gate: bash scripts/gate.sh test_dream_snapshot.SnapshotTests.test_same_input_same_snapshot_hash test_dream_snapshot.SnapshotTests.test_changed_file_in_delta_only test_dream_snapshot.SnapshotTests.test_prompt_version_change_invalidates test_dream_snapshot.SnapshotTests.test_no_change_detected test_dream_snapshot.SnapshotTests.test_missing_adapter_reported
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:19:31Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Take a snapshot of all sources and find what changed since the last dream
@@ -61,3 +61,10 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- `take` only reads the state store. Call `snapshot.save_watermarks(store, snapshot)` after the dream completes.
+- The snapshot keeps its versions and file hashes in the watermark with the source name `snapshot`.
+- The default of the `versions` argument does not know the prompt version or the output schema version. The orchestrator must give a function that returns the keys `record_schema`, `prompts` and `output_schemas`.
+- For the adapter of the earlier dreams, `take` reads the database of the `store` argument.
