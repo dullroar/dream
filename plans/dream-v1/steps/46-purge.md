@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/46-purge.md
 lane: none
 gate: bash scripts/gate.sh test_dream_purge.PurgeTests.test_old_artifacts_removed test_dream_purge.PurgeTests.test_unfinished_run_kept test_dream_purge.PurgeTests.test_decisions_kept test_dream_purge.PurgeTests.test_dry_run_lists_only
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step printed 'gate ok'. 457 tests ran, 2 skipped, 0 failed. The 4 required tests passed by name."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T18:24:38Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Delete old local artifacts on request
