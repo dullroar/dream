@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/17-redaction.md
 lane: none
 gate: bash scripts/gate.sh test_dream_redact.RedactTests.test_secret_removed_and_counted test_dream_redact.RedactTests.test_env_file_excluded test_dream_redact.RedactTests.test_report_has_no_secret_value test_dream_redact.RedactTests.test_strict_mode_fails_closed test_dream_redact.RedactTests.test_same_input_same_output
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step passed (128 tests OK, 2 skipped; the 5 named tests OK; context checks ok; secret guard 0 findings; gate ok)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:01:32Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Remove secrets and restricted files before any data leaves the machine
