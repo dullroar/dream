@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/51-skills.md
 lane: none
 gate: bash scripts/gate.sh test_dream_skills.SkillTests.test_front_matter_is_valid test_dream_skills.SkillTests.test_skill_only_calls_the_cli test_dream_skills.SkillTests.test_skill_is_short test_dream_skills.SkillTests.test_no_polling_instruction test_dream_skills.SkillTests.test_both_skills_exist
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the gate command of this step passed (550 tests OK, 2 skipped; the 5 named skill tests OK; gate ok). One SKILL.md for each skill uses only the name and description keys, so all three agents accept it."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:04:36Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Write the two thin skills
