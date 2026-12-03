@@ -1,6 +1,6 @@
 ---
 id: 45-incremental
-status: blocked
+status: pending
 depends_on: [40-batch-mode, 43-decisions]
 touches:
   - src/dream/orchestrator.py
