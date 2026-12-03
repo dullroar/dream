@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/45-incremental.md
 lane: none
 gate: bash scripts/gate.sh test_dream_incremental.IncrementalTests.test_second_run_with_no_change_makes_zero_calls test_dream_incremental.IncrementalTests.test_one_changed_source_sends_only_its_delta test_dream_incremental.IncrementalTests.test_watermark_advances_only_after_results_are_stored test_dream_incremental.IncrementalTests.test_failed_run_does_not_advance_watermark test_dream_incremental.IncrementalTests.test_contract_change_invalidates test_dream_incremental.IncrementalTests.test_pending_review_is_not_billed_again
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-03: the step gate (bash scripts/gate.sh with the 6 named tests) passed: gate ok. The full suite (bash scripts/gate.sh) passed: 558 tests OK, gate ok."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:10:14Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Advance the watermarks correctly and prove that an unchanged repository costs nothing
