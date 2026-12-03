@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "operation": "execute",
+      "statement": "Run the cleanup command.",
+      "evidence_ids": ["E-00000000000000a1"],
+      "confidence": 0.9,
+      "uncertainty": ""
+    }
+  ]
+}

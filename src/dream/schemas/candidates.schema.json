@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "remember",
+              "forget",
+              "consolidate",
+              "reconcile",
+              "promote",
+              "demote",
+              "generalize",
+              "automate",
+              "encapsulate",
+              "synchronize",
+              "optimize",
+              "critique"
+            ]
+          },
+          "statement": {"type": "string"},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "confidence": {"type": "number"},
+          "uncertainty": {"type": "string"}
+        },
+        "required": ["operation", "statement", "evidence_ids", "confidence", "uncertainty"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["observations"],
+  "additionalProperties": false
+}
