@@ -1,6 +1,6 @@
 ---
 id: 18-policy
-status: pending
+status: done
 depends_on: [10-config, 11-repo-identity]
 touches:
   - src/dream/policy.py
@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/18-policy.md
 lane: none
 gate: bash scripts/gate.sh test_dream_policy.PolicyTests.test_default_deny test_dream_policy.PolicyTests.test_authorize_then_allowed test_dream_policy.PolicyTests.test_repo_config_cannot_authorize test_dream_policy.PolicyTests.test_clone_with_same_remote_not_authorized test_dream_policy.PolicyTests.test_provider_must_match test_dream_policy.PolicyTests.test_revoke
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:01:58Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Deny cloud submission until the user authorizes the repository and the provider
