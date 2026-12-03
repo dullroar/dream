@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/29-prepare.md
 lane: none
 gate: bash scripts/gate.sh test_dream_prepare.PrepareTests.test_duplicates_removed test_dream_prepare.PrepareTests.test_chunks_are_deterministic test_dream_prepare.PrepareTests.test_chunk_respects_budget test_dream_prepare.PrepareTests.test_redaction_before_chunking test_dream_prepare.PrepareTests.test_oversized_record_split test_dream_prepare.PrepareTests.test_exclusions_reported_without_values
-claimed_by: ""
-claimed_at: ""
-evidence: "2026-12-02: the gate command of this step passed (289 tests, 2 skipped, the 6 named tests, context checks and secret guard: gate ok)."
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:19:26Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Normalize, deduplicate, redact and chunk the records
