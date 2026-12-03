@@ -1,6 +1,6 @@
 ---
 id: 45-incremental
-status: pending
+status: done
 depends_on: [40-batch-mode, 43-decisions]
 touches:
   - src/dream/orchestrator.py
@@ -11,7 +11,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_incremental.IncrementalTests.test_second_run_with_no_change_makes_zero_calls test_dream_incremental.IncrementalTests.test_one_changed_source_sends_only_its_delta test_dream_incremental.IncrementalTests.test_watermark_advances_only_after_results_are_stored test_dream_incremental.IncrementalTests.test_failed_run_does_not_advance_watermark test_dream_incremental.IncrementalTests.test_contract_change_invalidates test_dream_incremental.IncrementalTests.test_pending_review_is_not_billed_again
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-03: the step gate (bash scripts/gate.sh with the 6 named tests) passed: gate ok. The full suite (bash scripts/gate.sh) passed: 558 tests OK, gate ok."
 ---
 
 # Advance the watermarks correctly and prove that an unchanged repository costs nothing
@@ -57,7 +57,9 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-Status: blocked. The work in `touches` is done and committed. One test outside `touches` fails.
+Status: done (2026-12-03). The blocker below is resolved. `tests/test_dream_batch.py` now uses `full_audit=True` (merged from `plan/dream-v1`). The full suite passes.
+
+Earlier status: blocked. The work in `touches` was done and committed. One test outside `touches` failed.
 
 Done:
 
