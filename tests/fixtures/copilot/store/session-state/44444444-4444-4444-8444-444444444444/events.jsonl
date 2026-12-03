@@ -1,0 +1,3 @@
+{"type":"session.start","id":"f1","parentId":null,"timestamp":"2026-01-06T09:00:00.000Z","data":{"sessionId":"44444444-4444-4444-8444-444444444444","copilotVersion":"1.0.107"}}
+{"type":"user.message","id":"f2","parentId":"f1","timestamp":"2026-01-06T09:00:01.000Z","data":{"content":"What is the release date of the other project?"}}
+{"type":"assistant.message","id":"f3","parentId":"f2","timestamp":"2026-01-06T09:00:07.000Z","data":{"content":"The other project has no release date yet.","toolRequests":[]}}

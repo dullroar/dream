@@ -1,6 +1,6 @@
 ---
 id: 25-adapter-copilot
-status: pending
+status: done
 depends_on: [01-research-harnesses, 11-repo-identity, 15-records, 16-path-safety, 17-redaction]
 touches:
   - src/dream/adapters/copilot.py
@@ -11,7 +11,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_adapter_copilot.CopilotAdapterTests.test_exact_repository_match test_dream_adapter_copilot.CopilotAdapterTests.test_similar_name_excluded test_dream_adapter_copilot.CopilotAdapterTests.test_ambiguous_session_excluded test_dream_adapter_copilot.CopilotAdapterTests.test_malformed_record_gives_partial test_dream_adapter_copilot.CopilotAdapterTests.test_missing_store_is_unavailable test_dream_adapter_copilot.CopilotAdapterTests.test_unknown_format_is_failed_not_guessed test_dream_adapter_copilot.CopilotAdapterTests.test_watermark_skips_processed_sessions test_dream_adapter_copilot.CopilotAdapterTests.test_server_memory_reported_not_accessible
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "the gate command of this step passed on 2026-12-02: 256 tests OK (2 skipped), the 8 named tests OK, gate ok"
 ---
 
 # Read the GitHub Copilot memories and sessions of one repository
@@ -70,3 +70,10 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes on the result
+
+- The adapter returns no `agent_memory` record. The research record says that the Copilot memory is on the GitHub servers and has no read interface. Thus the best status is `partial`, with the reason `server-side memory not accessible`.
+- The adapter reads `session-state/` only. It does not open `session-store.db`, because the research record says that the database holds a subset of `session-state/`.
+- The adapter keeps the tool names from `tool.execution_start`. It keeps no tool output and no item of `data.toolRequests`, because the research record gives no shape for them.
+- When the configuration turns the session history off, the status is `disabled`, because the session history is the only store that the adapter can read.

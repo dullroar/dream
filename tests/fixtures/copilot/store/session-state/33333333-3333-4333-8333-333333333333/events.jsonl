@@ -1,0 +1,5 @@
+{"type":"session.start","id":"e1","parentId":null,"timestamp":"2026-01-05T10:00:00.000Z","data":{"sessionId":"33333333-3333-4333-8333-333333333333","copilotVersion":"1.0.107"}}
+{"type":"user.message","id":"e2","parentId":"e1","timestamp":"2026-01-05T10:00:01.000Z","data":{"content":"Why does the build fail?"}}
+{"type":"assistant.message","id":"e3","parentId":"e2","timestamp":"2026-01-05T10:00:08.000Z","data":{"content":"The build needs the file config/build.toml.","toolRequests":[]}}
+{"type":"tool.execution_start","id":"e4","parentId":"e3","timestamp":"2026-01-05T10:00:09.000Z","data":{"toolName":"view","toolCallId":"c1"}}
+{"type":"invented.other_type","id":"e5","parentId":"e4","timestamp":"2026-01-05T10:00:10.000Z","data":{"note":"An event type that the adapter does not keep."}}
