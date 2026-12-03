@@ -604,8 +604,56 @@ class Run:
         results = self.read_artifact(results_name(phase))
         if old != PHASE_RESULTS_STORED:
             self.store.update_phase(self.run_id, phase, state=PHASE_RESULTS_STORED)
+        if phase == self.phases()[-1]:
+            # The results of the last phase are stored and parsed. Only now do the
+            # watermarks move. A process that stops after this write and before the
+            # next one leaves an unfinished run, and the next start continues it.
+            self.save_watermarks()
         self.store.update_phase(self.run_id, phase, state=PHASE_PARSED, finished=True)
         return results
+
+    # ----- watermarks
+
+    def save_watermarks(self) -> bool:
+        """Save the watermarks of the snapshot of this run. Return False when there are none.
+
+        This is the one place that moves a watermark. `mark_parsed()` calls it when the
+        results of the last phase are stored and parsed. A run that fails, expires or is
+        cancelled before that point does not move a watermark. The watermarks move when the
+        results are stored, not when the user applies them: a run that waits for review is
+        not sent again.
+
+        A run whose `snapshot.json` does not come from `orchestrator.start` (it has no
+        versions, files or watermarks) has nothing to save.
+        """
+        if not self.has_artifact(SNAPSHOT):
+            return False
+        data = self.read_artifact(SNAPSHOT)
+        if not isinstance(data, dict):
+            return False
+        versions, files, marks = data.get("versions"), data.get("files"), data.get("watermarks")
+        if not (isinstance(versions, dict) and isinstance(files, dict) and isinstance(marks, dict)):
+            return False
+        clone_id = self.row()["clone_id"]
+        if data.get("clone_id", clone_id) != clone_id:
+            raise DreamError(f"the snapshot of the run {self.run_id} is for a different clone")
+        if not all(isinstance(value, dict) for value in files.values()):
+            raise DreamError(f"the snapshot of the run {self.run_id} has file hashes that are not valid")
+        if not all(isinstance(value, str) for value in marks.values()):
+            raise DreamError(f"the snapshot of the run {self.run_id} has watermarks that are not valid")
+
+        from dream import snapshot as snapshot_module  # a late import: snapshot loads the adapters
+
+        taken = snapshot_module.Snapshot(
+            clone_id=clone_id,
+            head=str(data.get("head") or ""),
+            files=files,
+            coverage=(),
+            watermarks=marks,
+            versions=versions,
+        )
+        snapshot_module.save_watermarks(self.store, taken, run_id=self.run_id)
+        return True
 
     # ----- requests
 

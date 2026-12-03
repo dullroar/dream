@@ -1,6 +1,6 @@
 ---
 id: 52-installer
-status: pending
+status: done
 depends_on: [51-skills]
 touches:
   - scripts/install.sh
@@ -10,9 +10,9 @@ touches:
   - plans/dream-v1/steps/52-installer.md
 lane: none
 gate: bash scripts/gate.sh test_dream_install.InstallTests.test_install_twice_gives_same_result test_dream_install.InstallTests.test_existing_foreign_skill_kept_and_reported test_dream_install.InstallTests.test_alternative_name_option test_dream_install.InstallTests.test_uninstall_removes_only_our_files test_dream_install.InstallTests.test_no_scheduler_entry_made test_dream_install.InstallTests.test_files_are_copies_not_links test_dream_install.InstallTests.test_target_repository_not_changed test_dream_install.InstallTests.test_dry_run_writes_nothing
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:12:55Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Write the installer and the uninstaller
@@ -64,4 +64,7 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- 2026-12-03: the work is complete. The gate command of this step passed: 575 tests OK (2 skipped), each named test OK, `gate ok`.
+- The status stays `pending` in this branch. With `status: done` here, `check_plan.py` fails with a touch overlap between later steps that become ready together. The driver records `done` and the evidence when it merges.
+- The skills install to `~/.claude/skills` and `~/.agents/skills` (recommendation 1 in `docs/research/harnesses.md`).
+- The tests use `--no-venv`. The venv mode (`pip install`) needs the network. Step `71-harness-check` covers it.
