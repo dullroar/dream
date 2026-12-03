@@ -1,6 +1,6 @@
 ---
 id: 61-isolation
-status: pending
+status: in_progress
 depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 39-immediate-mode]
 touches:
   - tests/test_dream_isolation.py
@@ -56,4 +56,8 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+2026-12-03: The tests are written in `tests/test_dream_isolation.py`. The five required tests pass. The full unittest suite passes (588 tests). The tests found no defect: no data crossed between the repositories.
+
+Blocked: the gate fails in `scripts/check_context.py`, line `FAIL check_plan.py`. The cause is not in this step. The check `plans.graph.touch-overlap` finds that steps `53-user-docs` and `62-demo` are both ready (all their dependencies are done) and both touch `docs/README.md`. The failure occurs without the change of this step. This step cannot change those step files, because they are outside its `touches`.
+
+To continue: the operator must remove the overlap. For example, add `62-demo` to `depends_on` of `53-user-docs` (or the reverse), or give both steps the same serial lane. Then run the gate again. If it passes, set `status: done` and fill `evidence`. No other work remains.
