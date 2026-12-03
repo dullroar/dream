@@ -1,6 +1,6 @@
 ---
 id: 44-apply
-status: pending
+status: done
 depends_on: [43-decisions]
 touches:
   - src/dream/apply.py
@@ -9,9 +9,9 @@ touches:
   - plans/dream-v1/steps/44-apply.md
 lane: none
 gate: bash scripts/gate.sh test_dream_apply.ApplyTests.test_needs_explicit_selection test_dream_apply.ApplyTests.test_unapproved_action_refused test_dream_apply.ApplyTests.test_changed_head_revalidates test_dream_apply.ApplyTests.test_changed_target_refused test_dream_apply.ApplyTests.test_dirty_other_files_untouched test_dream_apply.ApplyTests.test_all_or_nothing test_dream_apply.ApplyTests.test_only_allowed_paths test_dream_apply.ApplyTests.test_no_commit_and_no_push test_dream_apply.ApplyTests.test_rollback_instructions test_dream_apply.ApplyTests.test_dependency_order test_dream_apply.ApplyTests.test_index_check_reported
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:08:53Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Apply approved actions after a new validation
@@ -68,3 +68,10 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes for later steps
+
+- An action is approved when `actions.json` of the run says `approved`, or, if it says `pending`, when the newest decision row of its fingerprint says `approved`.
+- The run goes to `applied` when each applicable action that is not rejected is applied. A run with pending actions stays `ready_for_review`, so that a later `dream apply` can apply them.
+- Two selected actions that change the same path are refused. The user applies one and runs a new dream for the other.
+- The backup of one apply is in `runs/<run id>/backup/<UTC time>-<hex>/`.
