@@ -23,6 +23,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: never directly. Other scripts in this folder import it.
 * [gate.sh](./gate.sh)
   Run me when: I finished a plan step, or before a pull request.
+* [install.sh](./install.sh)
+  Run me when: I want to install or update dream and the /dream and /dream-now skills for my user.
 * [install_hooks.sh](./install_hooks.sh)
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [prit-01-check.sh](./prit-01-check.sh)
@@ -39,5 +41,7 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: never directly. The prit-*.sh scripts source it.
 * [secret_guard.py](./secret_guard.py)
   Run me when: before a commit or a push (the hooks do it), in CI, before a merge, or to audit a repository for secrets.
+* [uninstall.sh](./uninstall.sh)
+  Run me when: I want to remove dream and its skills from my user directories.
 
 <!-- END GENERATED INDEX -->
