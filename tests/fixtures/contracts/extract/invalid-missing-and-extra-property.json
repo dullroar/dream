@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "operation": "remember",
+      "statement": "The property uncertainty is missing and the property command is not permitted.",
+      "evidence_ids": ["E-00000000000000a1"],
+      "confidence": 0.9,
+      "command": "an example of a property that the schema does not have"
+    }
+  ]
+}

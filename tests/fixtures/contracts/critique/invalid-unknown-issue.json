@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "action_index": 0,
+      "issue": "approved",
+      "explanation": "The issue is not in the schema."
+    }
+  ]
+}

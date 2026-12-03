@@ -1,0 +1,17 @@
+{
+  "actions": [
+    {
+      "operation": "remember",
+      "kind": "execute",
+      "target": "memory/a.md",
+      "new_target": "",
+      "content": "text\n",
+      "rationale": "The kind is not in the schema.",
+      "evidence_ids": ["E-00000000000000a1"],
+      "risk": "low",
+      "confidence": 0.9,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    }
+  ]
+}

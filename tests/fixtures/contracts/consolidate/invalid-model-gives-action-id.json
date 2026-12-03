@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "action_id": "A-1",
+      "preimage_hash": "0000",
+      "operation": "remember",
+      "kind": "add",
+      "target": "memory/a.md",
+      "new_target": "",
+      "content": "text\n",
+      "rationale": "The tool computes the identifier and the hash. The model must not give them.",
+      "evidence_ids": ["E-00000000000000a1"],
+      "risk": "low",
+      "confidence": 0.9,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    }
+  ]
+}

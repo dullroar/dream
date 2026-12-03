@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "action_index": -1,
+      "issue": "unsafe",
+      "explanation": ""
+    }
+  ]
+}

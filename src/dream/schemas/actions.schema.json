@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "properties": {
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "remember",
+              "forget",
+              "consolidate",
+              "reconcile",
+              "promote",
+              "demote",
+              "generalize",
+              "automate",
+              "encapsulate",
+              "synchronize",
+              "optimize",
+              "critique"
+            ]
+          },
+          "kind": {"type": "string", "enum": ["add", "modify", "remove", "move", "recommend"]},
+          "target": {"type": "string"},
+          "new_target": {"type": "string"},
+          "content": {"type": "string"},
+          "rationale": {"type": "string"},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "risk": {"type": "string", "enum": ["low", "medium", "high"]},
+          "confidence": {"type": "number"},
+          "depends_on": {"type": "array", "items": {"type": "integer"}},
+          "conflicts_needing_human": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": [
+          "operation",
+          "kind",
+          "target",
+          "new_target",
+          "content",
+          "rationale",
+          "evidence_ids",
+          "risk",
+          "confidence",
+          "depends_on",
+          "conflicts_needing_human"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["actions"],
+  "additionalProperties": false
+}

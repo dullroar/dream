@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action_index": {"type": "integer"},
+          "issue": {
+            "type": "string",
+            "enum": ["unsupported_claim", "loss_of_meaning", "unsafe", "excess_context"]
+          },
+          "explanation": {"type": "string"}
+        },
+        "required": ["action_index", "issue", "explanation"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["findings"],
+  "additionalProperties": false
+}
