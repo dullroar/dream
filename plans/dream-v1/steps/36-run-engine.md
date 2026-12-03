@@ -1,6 +1,6 @@
 ---
 id: 36-run-engine
-status: pending
+status: done
 depends_on: [12-state-store, 13-locks]
 touches:
   - src/dream/engine.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_engine.EngineTests.test_state_transitions test_dream_engine.EngineTests.test_invalid_transition_rejected test_dream_engine.EngineTests.test_resume_after_crash test_dream_engine.EngineTests.test_phase_needs_upstream_results test_dream_engine.EngineTests.test_artifacts_are_private test_dream_engine.EngineTests.test_manifest_has_hashes
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "bash scripts/gate.sh with the six named tests of test_dream_engine.EngineTests: 308 tests OK (2 skipped), each named test OK, gate ok. 2026-12-02."
 ---
 
 # Track a run and its phases as a state machine that survives a restart
