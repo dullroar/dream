@@ -23,8 +23,9 @@ Rules of this module:
 - The provider is an argument. The function never chooses a provider.
 - A failure that stops the work raises a ``DreamError``: ``LockedError``,
   ``NotAuthorizedError``, ``BudgetError`` or ``UsageError``.
-- This module does not save a watermark. A later step saves the watermarks
-  after the dream completes.
+- This module does not save a watermark. It writes the watermarks of the
+  snapshot into ``snapshot.json`` of the run. ``engine.Run.save_watermarks``
+  saves them when the results of the last phase are stored and parsed.
 """
 from __future__ import annotations
 
