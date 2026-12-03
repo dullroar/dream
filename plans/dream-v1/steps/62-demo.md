@@ -1,7 +1,7 @@
 ---
 id: 62-demo
 status: pending
-depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 42-review, 39-immediate-mode]
+depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 42-review, 39-immediate-mode, 53-user-docs]
 touches:
   - src/dream/demo.py
   - tests/fixtures/demo/**
