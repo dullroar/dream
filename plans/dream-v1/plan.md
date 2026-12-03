@@ -71,6 +71,7 @@ All routine tests use a fake provider. A step that needs the network, a credenti
 - Product tests are `tests/test_dream_<area>.py` with `unittest`. They must pass on Linux and on Windows. Skip a test that needs a POSIX-only function with `unittest.skipUnless`.
 - The gate of a step names the required tests. Write them with the exact names. Each test must check an observable result. A test with no assertion does not count.
 - A test or a module must not read a file below `plans/`. That folder moves when the plan is archived.
+- The `run()` function of a command module does the work of the command (for example `return execute(args, config)`). `tests/test_dream_cli.py` does not require a stub. A command step that leaves `run()` as a stub is not done.
 - If a step needs a change in a file outside its `touches`, do not make the change. Set the step to `blocked` and name the file and the reason.
 
 ## Steps
