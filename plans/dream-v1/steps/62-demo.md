@@ -1,7 +1,7 @@
 ---
 id: 62-demo
-status: pending
-depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 42-review, 39-immediate-mode]
+status: done
+depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 42-review, 39-immediate-mode, 53-user-docs]
 touches:
   - src/dream/demo.py
   - tests/fixtures/demo/**
@@ -11,9 +11,9 @@ touches:
   - plans/dream-v1/steps/62-demo.md
 lane: none
 gate: bash scripts/gate.sh test_dream_demo.DemoTests.test_demo_reconciles_three_agent_sources_and_nested_memory test_dream_demo.DemoTests.test_demo_patch_applies test_dream_demo.DemoTests.test_demo_makes_no_network_call test_dream_demo.DemoTests.test_demo_finds_each_planted_case
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T19:28:55Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Build the synthetic demonstration
@@ -62,3 +62,8 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 (none)
+
+## Notes
+
+- The synthetic data is in `src/dream/demo.py`, not in `tests/fixtures/demo/`, so that `python3 -m dream.demo` also works from an installed package.
+- The Copilot memory is on the servers and no adapter can read it. The Copilot copy of the shared lesson is in a Copilot session.

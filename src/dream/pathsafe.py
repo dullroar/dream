@@ -13,6 +13,7 @@ from pathlib import Path, PurePath, PureWindowsPath
 from typing import Generator, NamedTuple
 
 from dream.errors import DreamError
+from dream.redact import is_restricted_path
 
 # The number of bytes that is_text_file examines for a NUL byte.
 SNIFF_BYTES = 8192
@@ -43,6 +44,7 @@ REASON_NOT_REGULAR = "not-regular-file"
 REASON_TOO_LARGE = "too-large"
 REASON_BINARY = "binary"
 REASON_UNREADABLE = "unreadable"
+REASON_RESTRICTED = "restricted-name"
 
 _SEPARATORS = re.compile(r"[\\/]")
 
@@ -155,6 +157,8 @@ def walk_text_files(
     - a symlink (or a junction) to a directory, which the function does not follow;
     - a symlink to a file outside `root`, or to a file in a skipped directory;
     - a path that is not a regular file, or that the tool cannot read;
+    - a file whose name shows that it can hold secrets (`redact.is_restricted_path`),
+      for example `.env`. The function does not open such a file;
     - a file that is larger than `limit_bytes`, or that is binary.
 
     To get the skipped paths, give a list as `skipped`. The function adds the
@@ -211,6 +215,10 @@ def _walk(real_root: str, directory: str, limit_bytes: int, skipped: list[Skippe
             if _in_skipped_dir(real_root, real_path):
                 skipped.append(Skipped(relative, REASON_SKIPPED_DIR))
                 continue
+        # Do not open a file that can hold secrets, not even for the binary check.
+        if is_restricted_path(name) or (is_link and is_restricted_path(real_path)):
+            skipped.append(Skipped(relative, REASON_RESTRICTED))
+            continue
         problem = _text_file_problem(path, limit_bytes)
         if problem is not None:
             skipped.append(Skipped(relative, problem))
