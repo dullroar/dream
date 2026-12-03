@@ -1,0 +1,63 @@
+# Sample configuration of the dream tool.
+#
+# Copy this file to config.toml in the configuration directory of dream:
+#   Linux and macOS: $XDG_CONFIG_HOME/dream/config.toml (default ~/.config/dream/config.toml)
+#   Windows:         %LOCALAPPDATA%\dream\.config\config.toml
+# The variable DREAM_CONFIG_DIR replaces this directory.
+#
+# Each key is described in docs/configuration.md. A key that is absent has its default.
+# The values below are the decisions of the owner for the first version.
+# This file holds no key and no credential. The API key is an environment variable.
+
+[models]
+# The provider: "anthropic" or "openai". The provider does not depend on the agent that starts the dream.
+provider = "anthropic"
+# The economy model for the extract phase.
+extraction = "claude-haiku-5-5"
+# The stronger model for the consolidate phase (and the critique phase).
+consolidation = "claude-sonnet-5-5"
+
+[sources]
+claude_code = true
+codex = true
+copilot = true
+repository_memory = true
+git = true
+instructions = true
+skills = true
+
+[repository]
+memory_directory = "memory"
+incremental = true
+# The session transcripts are sent only when `dream authorize --allow-transcripts` permits them.
+include_session_history = true
+
+[safety]
+filter_secrets = true
+require_review = true
+auto_commit = false
+auto_push = false
+cross_repository_context = false
+
+[budget]
+# The cost ceiling of one dream, in US dollars. The tool stops before it exceeds it.
+max_cost_usd = 2.00
+skip_unchanged = true
+# Must be false. The tool never changes from batch requests to standard requests.
+allow_synchronous_fallback = false
+
+[limits]
+max_input_tokens = 100000
+max_output_tokens = 8000
+max_batch_requests = 1000
+max_retries = 2
+
+[retention]
+# `dream purge` can delete the local artifacts of a finished run after this number of days.
+artifact_days = 30
+
+[escalation]
+on_conflict = true
+on_missing_evidence = true
+max_candidates_per_request = 20
+high_risk_actions = ["forget", "reconcile"]

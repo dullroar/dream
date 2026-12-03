@@ -1,6 +1,6 @@
 ---
 id: 53-user-docs
-status: pending
+status: done
 depends_on: [03-owner-decisions, 23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 40-batch-mode, 44-apply, 46-purge, 50-doctor, 52-installer]
 touches:
   - docs/install.md
@@ -18,7 +18,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_docs.DocsTests.test_sample_config_loads test_dream_docs.DocsTests.test_each_document_exists_and_is_indexed test_dream_docs.DocsTests.test_documents_name_the_required_topics
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-03: bash scripts/gate.sh test_dream_docs.DocsTests.test_sample_config_loads test_dream_docs.DocsTests.test_each_document_exists_and_is_indexed test_dream_docs.DocsTests.test_documents_name_the_required_topics -> gate ok (all product tests pass, 3 named tests pass)"
 ---
 
 # Write the user documents and the sample configuration
@@ -73,4 +73,9 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Done. Notes for later steps:
+
+- With status `pending`, the check `plans.graph.touch-overlap` failed: steps 53 and 62 were both ready and both touch `docs/README.md`. The overlap ends when 53 is `done`.
+- The owner decision "critique phase off" has no configuration key in this version. The orchestrator default runs the critique phase. `docs/configuration.md` states this gap.
+- The owner decision "refuse `work`" is not enforced in code. `policy.py` accepts `--classification work`. `docs/billing-and-retention.md` tells the user not to use it.
+- There is no Windows installer. `docs/install.md` gives manual steps. Step 71 must verify the Windows skill paths.
