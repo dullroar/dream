@@ -1,6 +1,6 @@
 ---
 id: 60-adversarial
-status: pending
+status: blocked
 depends_on: [27-adapter-imported, 40-batch-mode, 44-apply]
 touches:
   - tests/test_dream_adversarial.py
@@ -63,4 +63,12 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Status: blocked. A required test found a defect in a module outside `touches`.
+
+- The test file `tests/test_dream_adversarial.py` is complete. It has all ten required tests. Nine pass.
+- `test_env_file_never_read` fails. Do not weaken it.
+- Module: `src/dream/adapters/repository_memory.py` (with `pathsafe.walk_text_files`).
+- Defect: the adapter opens and reads each file below the memory directory, also a restricted file such as `memory/.env` or `memory/sub/.env`. It does not call `redact.is_restricted_path` before it reads. `prepare` removes the record later, so the value does not go into a request or into the run directory. But the content is read into memory, and its content hash goes into the watermark. The `documents` adapter and the `imported` adapter check the name before they read. The requirements say: exclude environment files and credentials.
+- Correction that the operator can add: in `repository_memory.py`, skip each path for which `redact.is_restricted_path` is true before any open (also before the binary check of `walk_text_files`). Count it as excluded in the coverage. Add a test in `tests/test_dream_adapter_memory.py`. Touches: `src/dream/adapters/repository_memory.py`, `tests/test_dream_adapter_memory.py` (and `src/dream/pathsafe.py` if the check goes into `walk_text_files`).
+- After the correction, run the gate of this step again. If it passes, set `status: done` and write the evidence.
+- Result of the last run (2026-12-03): `bash scripts/gate.sh test_dream_adversarial`: 575 tests, 1 failure (`test_env_file_never_read`), 2 skipped.
