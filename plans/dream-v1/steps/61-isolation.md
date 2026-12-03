@@ -1,6 +1,6 @@
 ---
 id: 61-isolation
-status: pending
+status: blocked
 depends_on: [23-adapter-claude-code, 24-adapter-codex, 25-adapter-copilot, 39-immediate-mode]
 touches:
   - tests/test_dream_isolation.py
