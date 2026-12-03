@@ -1,6 +1,6 @@
 ---
 id: 17-redaction
-status: pending
+status: done
 depends_on: []
 touches:
   - src/dream/redact.py
@@ -10,7 +10,7 @@ lane: none
 gate: bash scripts/gate.sh test_dream_redact.RedactTests.test_secret_removed_and_counted test_dream_redact.RedactTests.test_env_file_excluded test_dream_redact.RedactTests.test_report_has_no_secret_value test_dream_redact.RedactTests.test_strict_mode_fails_closed test_dream_redact.RedactTests.test_same_input_same_output
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02: the gate command of this step passed (128 tests OK, 2 skipped; the 5 named tests OK; context checks ok; secret guard 0 findings; gate ok)."
 ---
 
 # Remove secrets and restricted files before any data leaves the machine
