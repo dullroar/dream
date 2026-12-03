@@ -8,9 +8,9 @@ touches:
   - plans/dream-v1/steps/27-adapter-imported.md
 lane: none
 gate: bash scripts/gate.sh test_dream_adapter_imported.ImportedAdapterTests.test_import_has_provenance test_dream_adapter_imported.ImportedAdapterTests.test_file_outside_import_directory_refused test_dream_adapter_imported.ImportedAdapterTests.test_unknown_format_is_failed
-claimed_by: ""
-claimed_at: ""
-evidence: "bash scripts/gate.sh test_dream_adapter_imported.ImportedAdapterTests.test_import_has_provenance test_dream_adapter_imported.ImportedAdapterTests.test_file_outside_import_directory_refused test_dream_adapter_imported.ImportedAdapterTests.test_unknown_format_is_failed: gate ok, 248 tests, 2 skipped, 2026-12-02"
+claimed_by: claude cli-default
+claimed_at: "2026-12-03T00:14:21Z"
+evidence: gate passed 2026-12-03 (driver-verified)
 ---
 
 # Read an export file that the user supplies
