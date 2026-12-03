@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Record",
+  "description": "One piece of source content in the normalized form. Version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "source",
+    "trust",
+    "clone_id",
+    "locator",
+    "start",
+    "end",
+    "timestamp",
+    "content_hash",
+    "content"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "evidence_id": {"type": "string", "pattern": "^E-[0-9a-f]{16}$"},
+    "source": {"type": "string", "minLength": 1},
+    "trust": {
+      "enum": [
+        "implementation",
+        "approved_spec",
+        "instructions",
+        "shared_memory",
+        "agent_memory",
+        "transcript",
+        "inference"
+      ]
+    },
+    "clone_id": {"type": "string", "minLength": 1},
+    "locator": {"type": "string", "minLength": 1},
+    "start": {"type": "integer", "minimum": 0},
+    "end": {"type": "integer", "minimum": 0},
+    "timestamp": {"type": "string"},
+    "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "content": {"type": "string"}
+  }
+}
