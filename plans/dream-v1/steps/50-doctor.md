@@ -79,6 +79,8 @@ Necessary correction (operator, or a correction step with `tests/test_dream_cli.
 
 Second check on 2026-12-03 by another agent: the gate result is the same (460 tests, 1 failure, 2 skips). No branch has a later change to `tests/test_dream_cli.py`. The step stays blocked. There is no correct change inside `touches` that makes the gate pass.
 
+Third check on 2026-12-03 by another agent: the result is the same. `tests/test_dream_cli.py` has only the commit of step `19-cli-grammar` on all branches. Do not run this step again before the operator makes the correction. A new run of the loop cannot change the result.
+
 After the correction:
 
 1. Run the gate of this step.
