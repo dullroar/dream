@@ -613,7 +613,7 @@ def plan_consolidate(
     metas: list[dict[str, Any]] = []
     for group in groups:
         model = routing.model_for_group(group, config)
-        built = rb.consolidate_requests(group.candidates, memory, earlier, model, config)
+        built = rb.consolidate_requests(group.candidates, memory, earlier, model, config, evidence=records)
         reasons = routing.escalation_reasons(group, config)
         for request in built:
             requests.append(request)

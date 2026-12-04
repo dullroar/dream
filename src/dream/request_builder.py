@@ -89,7 +89,7 @@ def _one_line(text: str) -> str:
     return neutralize(_LINE_ENDS.sub(" ", text))
 
 
-def evidence_block(item: Record | PreparedRecord) -> str:
+def evidence_block(item: Record | PreparedRecord, *, max_chars: int | None = None) -> str:
     """Return one record between its two delimiter lines.
 
     The first line in the block is the header: the source, the trust value,
@@ -118,6 +118,10 @@ def evidence_block(item: Record | PreparedRecord) -> str:
         fields.append("part of " + prepared.part_of)
     header = " | ".join(_one_line(field) for field in fields)
     content = neutralize(record.content)
+    if max_chars is not None and len(content) > max_chars:
+        # Show both ends. Mark the omission so that absence is not treated as proof.
+        half = max_chars // 2
+        content = content[:half] + "\n[Source excerpt shortened]\n" + content[-half:]
     if not content.endswith("\n"):
         content += "\n"
     return (
@@ -269,9 +273,10 @@ def related_records(
     return related_memory, related_decisions
 
 
-def _section(title: str, lines: Iterable[str]) -> str:
+def _section(title: str, lines: Iterable[str], *, nested: bool = False) -> str:
     body = "".join(lines) or "(none)\n"
-    return f"## {title}\n\n{body}"
+    heading = "###" if nested else "##"
+    return f"{heading} {title}\n\n{body}"
 
 
 def consolidate_requests(
@@ -280,6 +285,8 @@ def consolidate_requests(
     decisions: Iterable[Record | PreparedRecord],
     model: str,
     config: Config,
+    *,
+    evidence: Iterable[Record | PreparedRecord] = (),
 ) -> list[ModelRequest]:
     """Return the consolidate request for one group of candidates.
 
@@ -298,13 +305,26 @@ def consolidate_requests(
         if not isinstance(candidate, Mapping):
             raise DreamError("a candidate observation is not a JSON object. The tool did not build the request.")
     memory, earlier = related_records(group, memory_records, decisions)
+    present = set().union(*(_own_ids(item) for item in (*memory, *earlier)))
+    wanted = {identifier for candidate in group for identifier in _strings(candidate.get("evidence_ids"))}
+    sources = []
+    for item in _unique(evidence):
+        identifiers = _own_ids(item)
+        if identifiers & (wanted - present):
+            sources.append(item)
+            present.update(identifiers)
+        if len(sources) >= 12:
+            break
+    missing = sorted(wanted - present)
     user = "\n".join(
         (
             _section(
                 "Candidate observations",
                 (_data_line(dict(candidate), "a candidate observation") + "\n" for candidate in group),
             ),
-            _section("Shared memory", ("\n" + evidence_block(item) for item in memory)),
+            _section("Cited source excerpts", ("\n" + evidence_block(item, max_chars=3000) for item in sources), nested=True),
+            _section("Citations not shown", (_data_line(missing, "missing citations") + "\n",), nested=True),
+            _section("Related shared memory (not a repository inventory)", ("\n" + evidence_block(item) for item in memory)),
             _section("Earlier decisions", ("\n" + evidence_block(item) for item in earlier)),
         )
     )

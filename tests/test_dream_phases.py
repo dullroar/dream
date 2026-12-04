@@ -654,6 +654,23 @@ class PhaseTests(unittest.TestCase):
         self.assertEqual(routing.escalation_reasons(groups[0], config), (routing.REASON_MISSING_EVIDENCE,))
         self.assertEqual(routing.escalation_reasons(groups[1], config), ())
 
+    def test_consolidate_includes_only_bounded_cited_source_excerpts(self):
+        doc = record("head sentinel " + ("x" * 4000) + " tail sentinel", "docs/contract.md", "documents", "instructions")
+        unrelated = record("OUTSIDE GROUP", "docs/other.md", "documents", "instructions")
+        missing = "E-" + "0" * 16
+        [request] = rb.consolidate_requests(
+            [candidate("remember", [doc.evidence_id, missing])], [], [], SMALL, make_config(),
+            evidence=[unrelated, doc]
+        )
+        self.assertIn(f"<<<EVIDENCE {doc.evidence_id}>>>", request.user)
+        self.assertIn("head sentinel", request.user)
+        self.assertIn("tail sentinel", request.user)
+        self.assertIn("[Source excerpt shortened]", request.user)
+        self.assertNotIn("x" * 3001, request.user)
+        self.assertNotIn("OUTSIDE GROUP", request.user)
+        self.assertIn(f'### Citations not shown\n\n["{missing}"]', request.user)
+        self.assertIn("not a repository inventory", request.user)
+
     def test_phase_with_no_request_is_complete(self):
         config = make_config()
         run, _ = self.new_run(config)

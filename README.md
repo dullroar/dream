@@ -11,6 +11,8 @@ Memory maintenance for coding agents, one Git repository at a time. Think of `VA
 
 The tool reads the memories and session history of Claude Code, Codex and GitHub Copilot for the repository, the `memory/` folder of the repository, the Git history and the documents. It proposes changes: remember, forget, consolidate, reconcile, promote and more. It writes a report and a patch. A human reviews and approves. The tool never applies a change without an explicit command.
 
+For a repository-wide cleanup before a new project, use the [kickoff skill](docs/kickoff.md). It checks current repository evidence and can leave a draft PR without merging.
+
 ## Principles
 
 1. Memory is portable; agents are interchangeable.

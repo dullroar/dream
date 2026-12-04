@@ -70,7 +70,7 @@ KEY_VARIABLES: dict[str, str] = {
 REASON_NOT_IMPLEMENTED = "adapter not implemented"
 
 # The product skills, and the text that the installer puts in each `SKILL.md` that it writes.
-SKILL_NAMES = ("dream", "dream-now")
+SKILL_NAMES = ("dream", "dream-now", "dream-kickoff")
 SKILL_FILE_NAME = "SKILL.md"
 SKILL_MARKER = "dream-installer-marker"
 

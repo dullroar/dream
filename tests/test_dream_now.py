@@ -261,6 +261,37 @@ class ImmediateModeTests(unittest.TestCase):
             self.assertTrue(action["target"].startswith("memory/"))
             self.assertTrue(action["semantic_review_needed"])
 
+    def test_separate_review_reads_saved_validation_and_critique(self):
+        from dream import review
+        from dream.commands import review as review_command
+
+        self.authorize()
+        original = self.provider.send
+
+        def send(request):
+            result = original(request)
+            if request.request_id.startswith("critique-"):
+                return dataclasses.replace(
+                    result, text=json.dumps({"findings": [{
+                        "action_index": 0, "issue": "unsupported_claim",
+                        "explanation": "Check the primary file, not just the summary.",
+                    }]})
+                )
+            return result
+
+        with mock.patch.object(self.provider, "send", side_effect=send):
+            code, output = self.now("--json")
+        self.assertEqual(code, EXIT_OK)
+        run_id = json.loads(output)["run"]["run_id"]
+        args = cli.parse_args(["review", "--repo", str(self.repo), "--run", run_id, "--json"])
+        with contextlib.redirect_stdout(io.StringIO()) as captured:
+            self.assertEqual(review_command.execute(args, self.config), EXIT_OK)
+        data = json.loads(captured.getvalue())
+        self.assertEqual(data["critique_findings"][0]["issue"], "unsupported_claim")
+        self.assertEqual(data["critique_findings"][0]["action_id"], data["actions"][0]["action_id"])
+        run = engine.Run.open(self.store(), run_id)
+        self.assertIn("## Model critique", (run.directory / review.REPORT_FILE).read_text(encoding="utf-8"))
+
     def test_text_output_has_the_short_result(self):
         self.authorize()
 

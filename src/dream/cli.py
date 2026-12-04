@@ -9,7 +9,7 @@ Grammar:
 Rules:
 
 1. COMMAND, if present, is the first argument. It is one of:
-   submit, status, collect, review, apply, cancel, doctor, purge, authorize, now.
+   submit, status, collect, review, apply, cancel, doctor, purge, authorize, now, kickoff.
 2. If the first argument is not a command, the command is `submit`. Thus `dream` is the same
    as `dream submit`, and `dream --dry-run` is the same as `dream submit --dry-run`.
 3. `dream-now` is the same as `dream now`. `dream-now` takes options only, not a command.
@@ -57,7 +57,7 @@ from pathlib import Path
 from types import ModuleType
 
 from dream import __version__
-from dream.config import load_config
+from dream.config import Config, load_config
 from dream.errors import DreamError, UsageError
 
 DEFAULT_COMMAND = "submit"
@@ -76,6 +76,7 @@ COMMANDS: dict[str, str] = {
     "purge": "Delete old local artifacts.",
     "authorize": "Permit, or stop, the submission of this repository to a provider.",
     "now": "Run the dream immediately with standard API requests.",
+    "kickoff": "Inventory repository readiness or verify a prepared kickoff branch.",
 }
 
 _TOP_LEVEL_OPTIONS = ("-h", "--help", "--version")
@@ -170,7 +171,7 @@ def main(argv: list[str] | None = None, prog: str = "dream") -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     try:
         args = parse_args(arguments, prog)
-        config = load_config()
+        config = Config() if args.command == "kickoff" else load_config()
         return int(command_module(args.command).run(args, config) or 0)
     except DreamError as exc:
         if _wants_json(arguments):

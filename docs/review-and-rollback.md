@@ -30,6 +30,8 @@ The result of a run is one of: `changes proposed`, `no changes proposed`, `no ne
 
 Some proposals are recommendations only (for example, a change to a native agent memory store or to a file outside the allowed paths). The tool never writes a recommendation. Do it by hand if you agree.
 
+The report includes saved model critique findings when the critique phase ran and found issues. They are advisory. Compare each finding with the sources. A finding does not approve or reject an action.
+
 ## Approve and reject
 
 ```bash
