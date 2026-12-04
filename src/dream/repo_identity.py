@@ -57,7 +57,7 @@ def _git_environment() -> dict[str, str]:
     return env
 
 
-def _run_git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+def run_git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
     """Run git in `cwd` with a list of arguments and no shell."""
     try:
         return subprocess.run(
@@ -96,7 +96,7 @@ def _without_password(url: str) -> str:
 
 
 def _read_remotes(cwd: Path) -> dict[str, str]:
-    result = _run_git(cwd, "config", "-z", "--get-regexp", r"^remote\..*\.url$")
+    result = run_git(cwd, "config", "-z", "--get-regexp", r"^remote\..*\.url$")
     remotes: dict[str, str] = {}
     if result.returncode != 0:
         return remotes
@@ -123,7 +123,7 @@ def resolve(path: str | os.PathLike[str]) -> RepoIdentity:
     cwd = start if start.is_dir() else start.parent
     cwd = Path(os.path.realpath(cwd))
 
-    result = _run_git(cwd, "rev-parse", "--show-toplevel")
+    result = run_git(cwd, "rev-parse", "--show-toplevel")
     top = result.stdout.rstrip("\r\n")
     if result.returncode != 0 or not top:
         detail = result.stderr.strip()
@@ -133,7 +133,7 @@ def resolve(path: str | os.PathLike[str]) -> RepoIdentity:
         raise UsageError(message)
     root = _real_path(top, cwd)
 
-    result = _run_git(cwd, "rev-parse", "--git-dir", "--git-common-dir")
+    result = run_git(cwd, "rev-parse", "--git-dir", "--git-common-dir")
     lines = result.stdout.splitlines()
     if result.returncode != 0 or len(lines) != 2:
         raise DreamError(f"Cannot find the Git directory of {root}: {result.stderr.strip()}")
@@ -141,16 +141,16 @@ def resolve(path: str | os.PathLike[str]) -> RepoIdentity:
     common_dir = _real_path(lines[1], cwd)
 
     # Exit code 1 and no output: the repository has no commit.
-    result = _run_git(cwd, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    result = run_git(cwd, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
     head = result.stdout.strip() if result.returncode == 0 else ""
 
     # Exit code 1: HEAD is detached.
-    result = _run_git(cwd, "symbolic-ref", "--quiet", "--short", "HEAD")
+    result = run_git(cwd, "symbolic-ref", "--quiet", "--short", "HEAD")
     branch = result.stdout.strip() if result.returncode == 0 else ""
 
     # Git answers if a parent repository has this work tree as a submodule.
     # Only the answer (yes or no) is used. The parent path is not kept.
-    result = _run_git(cwd, "rev-parse", "--show-superproject-working-tree")
+    result = run_git(cwd, "rev-parse", "--show-superproject-working-tree")
     parent = result.stdout.strip()
     is_submodule = result.returncode == 0 and bool(parent) and not parent.startswith("--")
 

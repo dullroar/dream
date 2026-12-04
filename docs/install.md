@@ -1,6 +1,6 @@
 # Install and uninstall
 
-This document tells you how to install the `dream` tool and its two skills for your user, and how to remove them.
+This document tells you how to install the `dream` tool and its three skills for your user, and how to remove them.
 
 ## Requirements
 
@@ -21,14 +21,14 @@ The installer does these things:
 
 1. It makes a private virtual environment in `~/.local/share/dream/venv` and installs the package in it. It installs from a temporary copy, so it writes nothing into the clone.
 2. It writes two launchers, `~/.local/bin/dream` and `~/.local/bin/dream-now`. If `~/.local/bin` is not in `PATH`, it tells you.
-3. It copies the skills `dream` and `dream-now` into `~/.claude/skills/` and `~/.agents/skills/`.
+3. It copies the skills `dream`, `dream-now` and `dream-kickoff` into `~/.claude/skills/` and `~/.agents/skills/`.
 
 Options:
 
 | Option | Effect |
 | --- | --- |
 | `--no-venv` | Make no virtual environment. The launchers run `python3 -m dream` with `PYTHONPATH` set to `src/` of the clone. Do not move or delete the clone. |
-| `--name-prefix PREFIX` | Install the skills as `PREFIXdream` and `PREFIXdream-now`. Use it when a skill with the same name exists. |
+| `--name-prefix PREFIX` | Install each skill with `PREFIX` before its name. Use it when a skill with the same name exists. |
 | `--dry-run` | Print the actions. Write nothing. |
 
 Rules of the installer:
@@ -48,7 +48,9 @@ Rules of the installer:
 
 The installer does not write to `~/.copilot/skills/`, so that Copilot does not show the skill two times. Copilot reads `~/.agents/skills/`.
 
-In a shell, the commands are `dream` and `dream-now`. `dream` is the same as `dream submit`. `dream-now` is the same as `dream now`.
+For a repository-wide kickoff audit, start the `dream-kickoff` skill with the same harness syntax. See [Kickoff readiness](kickoff.md). The CLI entry is `dream kickoff`.
+
+In a shell, the memory commands are `dream` and `dream-now`. `dream` is the same as `dream submit`. `dream-now` is the same as `dream now`.
 
 Claude Code: third parties report a built-in `/dream` command. The official documentation does not describe it. If it exists, a personal skill with the same name replaces it in a local terminal session. If you want to keep both, install with `--name-prefix`.
 
@@ -64,7 +66,7 @@ This version has no installer for Windows. The installer is a Bash script. To us
 
 1. Make a virtual environment and install the package from the clone: `py -m venv %LOCALAPPDATA%\dream\venv`, then `%LOCALAPPDATA%\dream\venv\Scripts\python -m pip install --no-deps .`
 2. Put `%LOCALAPPDATA%\dream\venv\Scripts` in `PATH`, or start the commands with the full path.
-3. Copy the folders `skills\dream` and `skills\dream-now` into `%USERPROFILE%\.claude\skills\` and `%USERPROFILE%\.agents\skills\`.
+3. Copy the skill folders in `skills\` into `%USERPROFILE%\.claude\skills\` and `%USERPROFILE%\.agents\skills\`.
 
 The skill paths on Windows are expected, not verified. The research record has no check of them.
 

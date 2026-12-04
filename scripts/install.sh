@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Install the dream tool and its two skills for the current user (Linux and macOS).
+# Install the dream tool and its three skills for the current user (Linux and macOS).
 #
-# Run me when: I want to install or update dream and the /dream and /dream-now skills for my user.
+# Run me when: I want to install or update dream and the /dream, /dream-now and /dream-kickoff skills for my user.
 #
 # Usage: install.sh [--no-venv] [--name-prefix PREFIX] [--dry-run]
 #   (no option)          make a private virtual environment, install the package in it,
 #                        write the launchers and copy the skills
 #   --no-venv            do not make a virtual environment; the launchers run python3 -m dream
 #                        with PYTHONPATH set to the src directory of this repository
-#   --name-prefix PREFIX install the skills as PREFIXdream and PREFIXdream-now
+#   --name-prefix PREFIX install the skills with PREFIX before each name
 #   --dry-run            print the actions and write nothing
 #
 # The home directory comes from $HOME. The script copies files. It makes no symbolic link.
@@ -53,7 +53,8 @@ BIN_DIR="$HOME/.local/bin"
 SHARE_DIR="$HOME/.local/share/dream"
 VENV_DIR="$SHARE_DIR/venv"
 SKILL_ROOTS=("$HOME/.claude/skills" "$HOME/.agents/skills")
-SKILLS=(dream dream-now)
+SKILLS=(dream dream-now dream-kickoff)
+LAUNCHERS=(dream dream-now)
 CONFLICTS=0
 
 say() { printf '%s\n' "$*"; }
@@ -161,7 +162,7 @@ install_venv() {
 if [ "$NO_VENV" = 0 ]; then
   install_venv
 fi
-for name in "${SKILLS[@]}"; do
+for name in "${LAUNCHERS[@]}"; do
   install_launcher "$name"
 done
 for root in "${SKILL_ROOTS[@]}"; do

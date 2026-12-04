@@ -5,6 +5,7 @@ Run me when: I change src/dream/phases.py or src/dream/routing.py.
 No test uses the network or a model. The fake provider gives the results.
 The state directory and the price table are in a temporary directory.
 """
+import dataclasses
 import json
 import os
 import re
@@ -653,6 +654,35 @@ class PhaseTests(unittest.TestCase):
         config = make_config()
         self.assertEqual(routing.escalation_reasons(groups[0], config), (routing.REASON_MISSING_EVIDENCE,))
         self.assertEqual(routing.escalation_reasons(groups[1], config), ())
+
+    def test_consolidate_includes_only_bounded_cited_source_excerpts(self):
+        doc = record("head sentinel " + ("x" * 4000) + " tail sentinel", "docs/contract.md", "documents", "instructions")
+        unrelated = record("OUTSIDE GROUP", "docs/other.md", "documents", "instructions")
+        missing = "E-" + "0" * 16
+        [request] = rb.consolidate_requests(
+            [candidate("remember", [doc.evidence_id, missing])], [], [], SMALL, make_config(),
+            evidence=[unrelated, doc]
+        )
+        self.assertIn(f"<<<EVIDENCE {doc.evidence_id}>>>", request.user)
+        self.assertIn("head sentinel", request.user)
+        self.assertIn("tail sentinel", request.user)
+        self.assertIn("[Source excerpt shortened]", request.user)
+        self.assertNotIn("x" * 3001, request.user)
+        self.assertNotIn("OUTSIDE GROUP", request.user)
+        self.assertIn(f'### Citations not shown\n\n["{missing}"]', request.user)
+        self.assertIn("not a repository inventory", request.user)
+
+    def test_consolidate_omits_excerpts_that_exceed_input_limit(self):
+        large = record("large excerpt " + "x" * 4000, "docs/large.md", "documents", "instructions")
+        small = record("small excerpt fits", "docs/small.md", "documents", "instructions")
+        candidates = [candidate("remember", [large.evidence_id, small.evidence_id])]
+        config = make_config()
+        [small_only] = rb.consolidate_requests(candidates, [], [], SMALL, config, evidence=[small])
+        limit = rb._contract_tokens(small_only.system, small_only.schema) + prep.estimate_tokens(small_only.user)
+        limited = dataclasses.replace(config, limits=dataclasses.replace(config.limits, max_input_tokens=limit))
+        [fitted] = rb.consolidate_requests(candidates, [], [], SMALL, limited, evidence=[large, small])
+        self.assertEqual(fitted, small_only)
+        self.assertIn(f'### Citations not shown\n\n["{large.evidence_id}"]', fitted.user)
 
     def test_phase_with_no_request_is_complete(self):
         config = make_config()

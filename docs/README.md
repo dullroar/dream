@@ -20,3 +20,5 @@ Edit this index by hand. Add one line each time you add a file.
 | [requirements.md](./requirements.md) | The source requirements for the tool. The plan `dream-v1` implements them. |
 | [research/harnesses.md](./research/harnesses.md) | Verified facts about Claude Code, Codex and Copilot: skill paths, memory stores, session stores. An operator fills it. |
 | [research/providers.md](./research/providers.md) | Verified facts about the OpenAI and Anthropic APIs: batch, limits, retention, prices. An operator fills it. |
+| [kickoff.md](./kickoff.md) | Audit a repository before a new project and leave verified fixes in an unmerged PR. |
+| [kickoff-pilot.md](./kickoff-pilot.md) | The two-repository kickoff test and comparison with the memory workflow. |

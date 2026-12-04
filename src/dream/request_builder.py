@@ -89,7 +89,7 @@ def _one_line(text: str) -> str:
     return neutralize(_LINE_ENDS.sub(" ", text))
 
 
-def evidence_block(item: Record | PreparedRecord) -> str:
+def evidence_block(item: Record | PreparedRecord, *, max_chars: int | None = None) -> str:
     """Return one record between its two delimiter lines.
 
     The first line in the block is the header: the source, the trust value,
@@ -118,6 +118,10 @@ def evidence_block(item: Record | PreparedRecord) -> str:
         fields.append("part of " + prepared.part_of)
     header = " | ".join(_one_line(field) for field in fields)
     content = neutralize(record.content)
+    if max_chars is not None and len(content) > max_chars:
+        # Show both ends. Mark the omission so that absence is not treated as proof.
+        half = max_chars // 2
+        content = content[:half] + "\n[Source excerpt shortened]\n" + content[-half:]
     if not content.endswith("\n"):
         content += "\n"
     return (
@@ -147,12 +151,16 @@ def _check_model(model: str) -> None:
         raise DreamError("the model of a request is not set. Set the models in the configuration.")
 
 
+def _contract_tokens(system: str, schema: Mapping[str, Any]) -> int:
+    schema_text = json.dumps(schema, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    return estimate_tokens(system) + estimate_tokens(schema_text)
+
+
 def _build(phase: str, identifier: str, user: str, model: str, config: Config) -> ModelRequest:
     """Make the request of a phase. Raise ``DreamError`` if it is larger than the input limit."""
     system = contracts.load_prompt(phase).text
     schema = contracts.load_schema(phase)
-    schema_text = json.dumps(schema, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-    tokens = estimate_tokens(system) + estimate_tokens(user) + estimate_tokens(schema_text)
+    tokens = _contract_tokens(system, schema) + estimate_tokens(user)
     limit = config.limits.max_input_tokens
     if tokens > limit:
         raise DreamError(
@@ -269,9 +277,10 @@ def related_records(
     return related_memory, related_decisions
 
 
-def _section(title: str, lines: Iterable[str]) -> str:
+def _section(title: str, lines: Iterable[str], *, nested: bool = False) -> str:
     body = "".join(lines) or "(none)\n"
-    return f"## {title}\n\n{body}"
+    heading = "###" if nested else "##"
+    return f"{heading} {title}\n\n{body}"
 
 
 def consolidate_requests(
@@ -280,6 +289,8 @@ def consolidate_requests(
     decisions: Iterable[Record | PreparedRecord],
     model: str,
     config: Config,
+    *,
+    evidence: Iterable[Record | PreparedRecord] = (),
 ) -> list[ModelRequest]:
     """Return the consolidate request for one group of candidates.
 
@@ -298,16 +309,41 @@ def consolidate_requests(
         if not isinstance(candidate, Mapping):
             raise DreamError("a candidate observation is not a JSON object. The tool did not build the request.")
     memory, earlier = related_records(group, memory_records, decisions)
-    user = "\n".join(
-        (
-            _section(
-                "Candidate observations",
-                (_data_line(dict(candidate), "a candidate observation") + "\n" for candidate in group),
-            ),
-            _section("Shared memory", ("\n" + evidence_block(item) for item in memory)),
-            _section("Earlier decisions", ("\n" + evidence_block(item) for item in earlier)),
-        )
+    present = set().union(*(_own_ids(item) for item in (*memory, *earlier)))
+    wanted = {identifier for candidate in group for identifier in _strings(candidate.get("evidence_ids"))}
+    candidates_text = _section(
+        "Candidate observations",
+        (_data_line(dict(candidate), "a candidate observation") + "\n" for candidate in group),
     )
+    memory_text = _section(
+        "Related shared memory (not a repository inventory)", ("\n" + evidence_block(item) for item in memory)
+    )
+    decisions_text = _section("Earlier decisions", ("\n" + evidence_block(item) for item in earlier))
+
+    def render(excerpts: list[str], shown: set[str]) -> str:
+        missing = _data_line(sorted(wanted - shown), "missing citations") + "\n"
+        return "\n".join((
+            candidates_text,
+            _section("Cited source excerpts", excerpts, nested=True),
+            _section("Citations not shown", (missing,), nested=True),
+            memory_text,
+            decisions_text,
+        ))
+
+    overhead = _contract_tokens(contracts.load_prompt("consolidate").text, contracts.load_schema("consolidate"))
+    excerpts: list[str] = []
+    user = render(excerpts, present)
+    for item in _unique(evidence):
+        identifiers = _own_ids(item)
+        if identifiers & (wanted - present):
+            excerpt = "\n" + evidence_block(item, max_chars=3000)
+            candidate_user = render([*excerpts, excerpt], present | identifiers)
+            if overhead + estimate_tokens(candidate_user) <= config.limits.max_input_tokens:
+                excerpts.append(excerpt)
+                present.update(identifiers)
+                user = candidate_user
+        if len(excerpts) >= 12:
+            break
     return [_build("consolidate", _text_identifier(user), user, model, config)]
 
 

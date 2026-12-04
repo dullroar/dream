@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any, Sequence
 
-from dream import budget, engine, locks, phases, policy, pricing, validation
+from dream import budget, engine, locks, phases, policy, pricing, review, validation
 from dream.config import Config, load_config
 from dream.errors import DreamError, UsageError
 from dream.providers.base import (
@@ -468,6 +468,8 @@ def _advance(run: engine.Run, provider: Any, ctx: phases.PhaseContext, identity:
     state = run.state
     if state == engine.READY_FOR_REVIEW:
         checked, stale = _validate(run, identity, ctx.config, root)
+        if not (run.directory / review.VALIDATION_FILE).is_file():
+            review.store_validation(run, checked)
         return _result(run, OUTCOME_READY, 0, "The run is ready for review.", checked, stale)
     if state not in UNFINISHED_RUN_STATES:
         return _result(run, OUTCOME_FINISHED, 0, f"The run is in the final state '{state}'.")
@@ -536,6 +538,7 @@ def _advance(run: engine.Run, provider: Any, ctx: phases.PhaseContext, identity:
         _set_run(run, engine.RUNNING)
         run.transition(engine.VALIDATING)
     checked, stale = _validate(run, identity, ctx.config, root)
+    review.store_validation(run, checked)
     run.transition(engine.READY_FOR_REVIEW)
     return _result(run, OUTCOME_READY, submitted, "The run is ready for review.", checked, stale)
 

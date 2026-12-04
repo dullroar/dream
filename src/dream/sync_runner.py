@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any
 
-from dream import budget, engine, locks, phases, policy, pricing, validation
+from dream import budget, engine, locks, phases, policy, pricing, review, validation
 from dream.config import Config, load_config
 from dream.errors import DreamError, UsageError
 from dream.providers.base import RESULT_FAILED, ModelRequest, ModelResult, ProviderError
@@ -285,7 +285,10 @@ def run_now(
     with lock:
         state = run.state
         if state == engine.READY_FOR_REVIEW:
-            return _result(run, 0, _validate(run, identity, config))
+            checked = _validate(run, identity, config)
+            if not (run.directory / review.VALIDATION_FILE).is_file():
+                review.store_validation(run, checked)
+            return _result(run, 0, checked)
         if state not in engine.ACTIVE_RUN_STATES and state != engine.VALIDATING:
             raise DreamError(f"The run {run.run_id} is in the state '{state}'. The tool cannot continue it.")
         # No data leaves the machine until the user permits the clone and the provider.
@@ -299,5 +302,6 @@ def run_now(
                 run.transition(engine.RUNNING)
             run.transition(engine.VALIDATING)
         checked = _validate(run, identity, config)
+        review.store_validation(run, checked)
         run.transition(engine.READY_FOR_REVIEW)
         return _result(run, sent, checked)

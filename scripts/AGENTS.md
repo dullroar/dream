@@ -24,7 +24,7 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
 * [gate.sh](./gate.sh)
   Run me when: I finished a plan step, or before a pull request.
 * [install.sh](./install.sh)
-  Run me when: I want to install or update dream and the /dream and /dream-now skills for my user.
+  Run me when: I want to install or update dream and the /dream, /dream-now and /dream-kickoff skills for my user.
 * [install_hooks.sh](./install_hooks.sh)
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [prit-01-check.sh](./prit-01-check.sh)

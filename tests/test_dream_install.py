@@ -17,7 +17,8 @@ REPO = Path(__file__).resolve().parents[1]
 INSTALL = REPO / "scripts" / "install.sh"
 UNINSTALL = REPO / "scripts" / "uninstall.sh"
 MARKER = "dream-installer-marker v1"
-SKILLS = ("dream", "dream-now")
+SKILLS = ("dream", "dream-now", "dream-kickoff")
+LAUNCHERS = ("dream", "dream-now")
 SCHEDULER_TOOLS = ("crontab", "systemctl", "at", "batch", "launchctl", "schtasks")
 
 
@@ -90,7 +91,7 @@ class InstallTests(unittest.TestCase):
         for path in self.skill_dirs():
             text = (path / "SKILL.md").read_text(encoding="utf-8")
             self.assertEqual(text.count(MARKER), 1, path)
-        for name in SKILLS:
+        for name in LAUNCHERS:
             self.assertTrue((self.home / ".local" / "bin" / name).is_file())
 
     def test_existing_foreign_skill_kept_and_reported(self) -> None:
@@ -153,7 +154,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for path in self.skill_dirs():
             self.assertFalse(path.exists(), path)
-        for name in SKILLS:
+        for name in LAUNCHERS:
             self.assertFalse((bindir / name).exists())
         self.assertFalse(venv.exists())
         self.assertTrue((foreign / "SKILL.md").is_file())
@@ -175,7 +176,7 @@ class InstallTests(unittest.TestCase):
     def test_files_are_copies_not_links(self) -> None:
         self.assertEqual(self.install().returncode, 0)
         paths = [p for d in self.skill_dirs() for p in [d, *d.rglob("*")]]
-        paths += [self.home / ".local" / "bin" / name for name in SKILLS]
+        paths += [self.home / ".local" / "bin" / name for name in LAUNCHERS]
         self.assertTrue(paths)
         for path in paths:
             self.assertFalse(path.is_symlink(), path)
@@ -216,7 +217,7 @@ class InstallTests(unittest.TestCase):
 
     def test_launcher_runs_the_tool(self) -> None:
         self.assertEqual(self.install().returncode, 0)
-        for name in SKILLS:
+        for name in LAUNCHERS:
             result = subprocess.run(
                 [str(self.home / ".local" / "bin" / name), "--help"], cwd=self.tmp, env=self.env(),
                 capture_output=True, text=True, timeout=60,

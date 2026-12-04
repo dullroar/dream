@@ -15,7 +15,7 @@ from dream import __version__, cli
 from dream.config import Config
 from dream.errors import EXIT_NOT_IMPLEMENTED, EXIT_OK, EXIT_STALE, EXIT_USAGE, DreamError, UsageError
 
-ALL_COMMANDS = ("submit", "status", "collect", "review", "apply", "cancel", "doctor", "purge", "authorize", "now")
+ALL_COMMANDS = ("submit", "status", "collect", "review", "apply", "cancel", "doctor", "purge", "authorize", "now", "kickoff")
 
 
 class CliTests(unittest.TestCase):

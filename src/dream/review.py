@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, NamedTuple, Sequence
 
-from dream import engine, redact, validation as validation_module
+from dream import engine, phases, redact, validation as validation_module
 from dream.errors import DreamError, UsageError
 from dream.prepare import estimate_tokens
 
@@ -479,6 +479,7 @@ def build_review(
     result: str | None = None,
     failure: str = "",
     exclusions: Any = (),
+    critique_findings: Iterable[Mapping[str, Any]] = (),
     costs: Any = (),
     requests: Any = (),
     estimate: Any = None,
@@ -503,6 +504,17 @@ def build_review(
     validated, rejected = _validation_parts(validation)
     kind = result_kind(result, validated, failure)
     states = states or {}
+    identifiers = {item.get("index"): item["action_id"] for item in validated}
+    indexes = set(identifiers) | {item.get("index") for item in rejected}
+    findings = []
+    for item in critique_findings:
+        index = item.get("action_index")
+        if type(index) is int and index in indexes:
+            findings.append({
+                "action_index": index, "action_id": identifiers.get(index),
+                "issue": _short(_clean(item.get("issue")), _MAX_INLINE),
+                "explanation": _short(_clean(item.get("explanation")), _MAX_QUOTE),
+            })
     diffs: dict[str, str] = {}
     actions: list[dict[str, Any]] = []
     for item in validated:
@@ -560,6 +572,7 @@ def build_review(
         },
         "actions": actions,
         "rejected_by_validation": _rejected_data(rejected),
+        "critique_findings": findings,
         "context_reduction_estimate": _reduction(actions, diffs),
         "cost": _cost_data(costs, requests, estimate),
         "validation_note": validation_module.SEMANTIC_NOTE,
@@ -851,6 +864,11 @@ def render_report(data: Mapping[str, Any], diffs: Mapping[str, str]) -> str:
     lines += _coverage_lines(data)
     lines += ["", f"## {SECTION_SUMMARY}", ""]
     lines += _summary_lines(data)
+    if data.get("critique_findings"):
+        lines += ["", "## Model critique", "", "These findings are advisory. Check them against the sources.", ""]
+        for finding in data["critique_findings"]:
+            action = finding["action_id"] or f"proposal index {finding['action_index']}"
+            lines.extend([f"- {_inline(action)} — {_inline(finding['issue'])}", "", *_quote(finding["explanation"]), ""])
     lines += ["", f"## {SECTION_ACTIONS}", ""]
     applicable = [action for action in actions if action["applicable"]]
     if not applicable:
@@ -1018,8 +1036,9 @@ def store_validation(run: Any, validation: Any, *, result: str | None = None, es
     It is private to the user.
     """
     validated, rejected = _validation_parts(validation)
-    if result is not None:
-        result_kind(result, validated)
+    result = result_kind(result, validated)
+    if estimate is None and run.has_artifact(engine.SNAPSHOT):
+        estimate = _mapping(run.read_artifact(engine.SNAPSHOT)).get("estimate")
     path = Path(run.directory) / VALIDATION_FILE
     data = {
         "review_version": REVIEW_VERSION,
@@ -1091,6 +1110,10 @@ def review_run(
         result=PROCESSING_FAILED if failure else stored.get("result"),
         failure=failure,
         exclusions=exclusions,
+        critique_findings=(
+            finding for _, output in phases.parsed_outputs(run, phases.CRITIQUE)
+            for finding in output["findings"]
+        ) if run.has_artifact(engine.results_name(phases.CRITIQUE)) else (),
         costs=run.store.list_costs(run.run_id),
         requests=run.store.list_requests(run.run_id),
         estimate=stored.get("estimate"),

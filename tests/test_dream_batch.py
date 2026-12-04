@@ -239,6 +239,24 @@ class BatchModeTests(unittest.TestCase):
 
     # ----- required tests
 
+    def test_separate_review_preserves_no_changes_and_preflight_estimate(self):
+        from dream import review
+        from dream.commands import review as review_command
+
+        self.authorize()
+        provider = FakeProvider(lambda request: '{"observations": []}', name=PROVIDER)
+        run = self.prepared_run(self.store())
+        result = self.run_to_end(run, provider)
+        self.assertEqual(result.outcome, batch_runner.OUTCOME_READY)
+        code, output = self.call(
+            review_command, ["review", "--repo", str(self.repo), "--run", run.run_id, "--json"]
+        )
+        self.assertEqual(code, EXIT_OK)
+        report = json.loads(output)
+        self.assertEqual(report["result"], review.NO_CHANGES_PROPOSED)
+        extract = next(row for row in report["cost"]["phases"] if row["phase"] == "extract")
+        self.assertGreater(extract["estimated_input_tokens"], 0)
+
     def test_submit_returns_after_submission(self):
         self.authorize()
         self.provider.hold_all = True
