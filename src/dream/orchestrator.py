@@ -418,7 +418,8 @@ def _inventory(
 
 
 def _snapshot_artifact(
-    snapshot: snapshot_module.Snapshot, report: prepare_module.PrepareReport, options: Options
+    snapshot: snapshot_module.Snapshot, report: prepare_module.PrepareReport, options: Options,
+    estimate: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Return the data of ``snapshot.json``. It has no record content."""
     data = snapshot.to_dict()
@@ -427,6 +428,7 @@ def _snapshot_artifact(
     data["delta"] = {"records": len(snapshot.delta.records), "deleted": list(snapshot.delta.deleted)}
     data["full_audit"] = options.full_audit
     data["prepare"] = report.to_dict()
+    data["estimate"] = estimate
     return data
 
 
@@ -565,7 +567,7 @@ def _start(
         contract_version=contracts.contract_version(),
         coverage=_coverage_for_manifest(snapshot.coverage),
         phases=phase_list,
-        snapshot=_snapshot_artifact(snapshot, report, options),
+        snapshot=_snapshot_artifact(snapshot, report, options, inventory.to_dict()["estimate"]),
         chunks=[chunk.to_dict() for chunk in chunks],
         run_id=run_id,
     )

@@ -60,4 +60,8 @@ Recommendation: refuse `work` in this version. Use personal and public repositor
 
 answer: I agree with the recommendation. Value: refuse `work` in this version.
 
+## 8. Repository kickoff
+
+The 2026-12-04 kickoff pilot added a third skill, `dream-kickoff`. The coding agent audits the current repository directly and can propose fixes in a draft PR. This skill is separate from the two memory workflows and does not call the Dream provider. Git trailers, PR markers and a local record for clean audits prevent repeat audits on unchanged trees.
+
 approved-on: 2026-12-02

@@ -12,6 +12,8 @@ The tool proposes. A human approves. This document tells you how to review a run
 
 The states of a run are `prepared`, `submitted`, `running`, `partially_completed`, `validating`, `ready_for_review`, and the final states `applied`, `stale`, `failed`, `expired` and `cancelled`.
 
+For the memory workflow (`dream` or `dream-now`), `--full-audit` reads all allowed sources again instead of using the saved changes. The consolidate prompt change to version 2 also puts all input in scope once on the next dream in each repository. Later runs return to incremental processing.
+
 ## Review
 
 ```bash

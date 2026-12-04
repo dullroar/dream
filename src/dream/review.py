@@ -1036,8 +1036,9 @@ def store_validation(run: Any, validation: Any, *, result: str | None = None, es
     It is private to the user.
     """
     validated, rejected = _validation_parts(validation)
-    if result is not None:
-        result_kind(result, validated)
+    result = result_kind(result, validated)
+    if estimate is None and run.has_artifact(engine.SNAPSHOT):
+        estimate = _mapping(run.read_artifact(engine.SNAPSHOT)).get("estimate")
     path = Path(run.directory) / VALIDATION_FILE
     data = {
         "review_version": REVIEW_VERSION,

@@ -292,6 +292,30 @@ class ImmediateModeTests(unittest.TestCase):
         run = engine.Run.open(self.store(), run_id)
         self.assertIn("## Model critique", (run.directory / review.REPORT_FILE).read_text(encoding="utf-8"))
 
+    def test_separate_review_preserves_no_changes_and_preflight_estimate(self):
+        from dream import review
+        from dream.commands import review as review_command
+
+        self.authorize()
+        provider = FakeProvider(lambda request: '{"observations": []}', name=PROVIDER)
+        code, output = self.now("--json", provider=provider)
+        self.assertEqual(code, EXIT_OK)
+        data = json.loads(output)
+        run_id = data["run"]["run_id"]
+        expected = data["start"]["inventory"]["estimate"]
+        args = cli.parse_args(["review", "--repo", str(self.repo), "--run", run_id, "--json"])
+        with contextlib.redirect_stdout(io.StringIO()) as captured:
+            self.assertEqual(review_command.execute(args, self.config), EXIT_OK)
+        report = json.loads(captured.getvalue())
+        self.assertEqual(report["result"], review.NO_CHANGES_PROPOSED)
+        actual = {row["phase"]: row for row in report["cost"]["phases"]}
+        for row in expected["phases"]:
+            self.assertEqual(actual[row["phase"]]["estimated_input_tokens"], row["input_tokens"])
+        run = engine.Run.open(self.store(), run_id)
+        saved = json.loads((run.directory / review.VALIDATION_FILE).read_text(encoding="utf-8"))
+        self.assertEqual(saved["estimate"], expected)
+        self.assertEqual(saved["result"], review.NO_CHANGES_PROPOSED)
+
     def test_text_output_has_the_short_result(self):
         self.authorize()
 

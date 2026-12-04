@@ -151,12 +151,16 @@ def _check_model(model: str) -> None:
         raise DreamError("the model of a request is not set. Set the models in the configuration.")
 
 
+def _contract_tokens(system: str, schema: Mapping[str, Any]) -> int:
+    schema_text = json.dumps(schema, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    return estimate_tokens(system) + estimate_tokens(schema_text)
+
+
 def _build(phase: str, identifier: str, user: str, model: str, config: Config) -> ModelRequest:
     """Make the request of a phase. Raise ``DreamError`` if it is larger than the input limit."""
     system = contracts.load_prompt(phase).text
     schema = contracts.load_schema(phase)
-    schema_text = json.dumps(schema, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-    tokens = estimate_tokens(system) + estimate_tokens(user) + estimate_tokens(schema_text)
+    tokens = _contract_tokens(system, schema) + estimate_tokens(user)
     limit = config.limits.max_input_tokens
     if tokens > limit:
         raise DreamError(
@@ -307,27 +311,39 @@ def consolidate_requests(
     memory, earlier = related_records(group, memory_records, decisions)
     present = set().union(*(_own_ids(item) for item in (*memory, *earlier)))
     wanted = {identifier for candidate in group for identifier in _strings(candidate.get("evidence_ids"))}
-    sources = []
+    candidates_text = _section(
+        "Candidate observations",
+        (_data_line(dict(candidate), "a candidate observation") + "\n" for candidate in group),
+    )
+    memory_text = _section(
+        "Related shared memory (not a repository inventory)", ("\n" + evidence_block(item) for item in memory)
+    )
+    decisions_text = _section("Earlier decisions", ("\n" + evidence_block(item) for item in earlier))
+
+    def render(excerpts: list[str], shown: set[str]) -> str:
+        missing = _data_line(sorted(wanted - shown), "missing citations") + "\n"
+        return "\n".join((
+            candidates_text,
+            _section("Cited source excerpts", excerpts, nested=True),
+            _section("Citations not shown", (missing,), nested=True),
+            memory_text,
+            decisions_text,
+        ))
+
+    overhead = _contract_tokens(contracts.load_prompt("consolidate").text, contracts.load_schema("consolidate"))
+    excerpts: list[str] = []
+    user = render(excerpts, present)
     for item in _unique(evidence):
         identifiers = _own_ids(item)
         if identifiers & (wanted - present):
-            sources.append(item)
-            present.update(identifiers)
-        if len(sources) >= 12:
+            excerpt = "\n" + evidence_block(item, max_chars=3000)
+            candidate_user = render([*excerpts, excerpt], present | identifiers)
+            if overhead + estimate_tokens(candidate_user) <= config.limits.max_input_tokens:
+                excerpts.append(excerpt)
+                present.update(identifiers)
+                user = candidate_user
+        if len(excerpts) >= 12:
             break
-    missing = sorted(wanted - present)
-    user = "\n".join(
-        (
-            _section(
-                "Candidate observations",
-                (_data_line(dict(candidate), "a candidate observation") + "\n" for candidate in group),
-            ),
-            _section("Cited source excerpts", ("\n" + evidence_block(item, max_chars=3000) for item in sources), nested=True),
-            _section("Citations not shown", (_data_line(missing, "missing citations") + "\n",), nested=True),
-            _section("Related shared memory (not a repository inventory)", ("\n" + evidence_block(item) for item in memory)),
-            _section("Earlier decisions", ("\n" + evidence_block(item) for item in earlier)),
-        )
-    )
     return [_build("consolidate", _text_identifier(user), user, model, config)]
 
 

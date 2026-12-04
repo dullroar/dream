@@ -8,4 +8,15 @@ Use the `dream-kickoff` skill when a repository is about to start a new project.
 
 `dream kickoff` reads the committed tree and the checkout's Git status. It groups repository paths by role. It does not open symlinks, traverse submodules, read native agent stores, fetch branches, or run repository scripts. The local base defaults to cached `origin/HEAD` or an unambiguous `main` or `master`. Give `--base REF` for a different base. A cached ref does not establish the current state on the remote.
 
-`--verify` checks that the branch is separate and clean, has changes on top of the cached base tip, and passes `git diff --check`. It is useful before a PR. It does not replace project tests, secret checks, a review of the proposed changes, or verification of remote refs and PR state.
+`--verify` checks that the branch is separate and clean, has changes on top of the cached base tip, has a matching kickoff trailer on every commit, and passes `git diff --check`. It is useful before a PR. It does not replace project tests, secret checks, a review of the proposed changes, or verification of remote refs and PR state.
+
+
+## Repeat runs
+
+Read `repeat` in `dream kickoff --json` before auditing. The check compares Git trees, so a commit that changes no files does not justify another audit. It stops if a visible kickoff commit audited the same unchanged base tree or if the base still has the tree of a merged kickoff marker commit. It checks local and cached Git refs. The skill also checks open PRs and PRs closed without a merge, even if their branches were deleted.
+
+Use `dream kickoff --marker` to get the exact commit trailer and PR body lines. Keep the trailer on every kickoff commit and in the commit message if you squash the PR. Without a trailer the squashed commit cannot be recognized by the local guard.
+
+If an audit finds nothing to change, run `dream kickoff --record-clean` from a clean checkout of the audited base. This writes a record in the user state directory for this clone only and changes nothing in Git. The second inventory names the audited commit. Its `state` is null because there is no PR. A marker from an older kickoff version permits a new audit.
+
+Use `dream kickoff --full-audit --json` to skip the guard deliberately. The output reports the override. This option does not fetch refs, change Git or make a model API call.

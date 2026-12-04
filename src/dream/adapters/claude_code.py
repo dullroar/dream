@@ -98,10 +98,13 @@ _GIT_LOCATION_VARIABLES = (
 def project_directory_name(path: str | os.PathLike[str]) -> str:
     """Return the name of the project directory of an absolute path (observed).
 
-    Each ``/`` and each ``.`` becomes ``-``. Two different paths can give the
-    same name. Thus the name alone never proves a match.
+    Each ``/`` and each ``.`` becomes ``-``. On Windows, replace the drive
+    colon and backslashes too. The name alone never proves a match.
     """
-    return os.fspath(path).replace("/", "-").replace(".", "-")
+    name = os.fspath(path).replace("/", "-").replace(".", "-")
+    if os.name == "nt":
+        name = name.replace(":", "-").replace("\\", "-")
+    return name
 
 
 def parse_watermark(text: str | None) -> dict[str, tuple[int, int, str]]:

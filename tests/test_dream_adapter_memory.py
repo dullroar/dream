@@ -186,6 +186,7 @@ class MemoryAdapterTests(unittest.TestCase):
         self.assertEqual(delta.coverage.status, "complete")
         self.assertEqual((delta.coverage.found, delta.coverage.read, delta.coverage.excluded), (3, 1, 2))
 
+    @needs_symlink
     def test_symlink_outside_not_followed(self):
         marker = "content outside the repository"
         write(self.outside / "private.txt", marker + "\n")

@@ -4,21 +4,35 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
+import tempfile
 from pathlib import Path
 from typing import Any
 
-from dream import repo_identity
+from dream import repo_identity, userdirs
 from dream.config import Config
 from dream.errors import DreamError, UsageError
 
 
+KICKOFF_VERSION = 1
+_TRAILER_KEY = "Dream-Kickoff"
+_OID = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
+_MARKER = re.compile(rf"v([1-9][0-9]*) audited=({_OID}) tree=({_OID})")
+_TRAILERS = f"%(trailers:key={_TRAILER_KEY},valueonly,unfold)"
+_GREP = f"^{_TRAILER_KEY}:"
+
+
 def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--base", help="Local ref to use as the review base. Default: origin/HEAD.")
-    parser.add_argument("--verify", action="store_true", help="Check a committed kickoff branch before publication.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--verify", action="store_true", help="Check a committed kickoff branch before publication.")
+    mode.add_argument("--marker", action="store_true", help="Print the commit trailer and PR marker for the base.")
+    mode.add_argument("--record-clean", action="store_true", help="Record a clean audit in local Dream state.")
 
 
 def _git(root: Path, *args: str, optional: bool = False) -> str:
-    result = repo_identity._run_git(root, "-c", "core.fsmonitor=false", *args)
+    result = repo_identity.run_git(root, "-c", "core.fsmonitor=false", *args)
     if result.returncode:
         if optional:
             return ""
@@ -33,7 +47,7 @@ def _items(value: str) -> list[str]:
 def _base(root: Path, explicit: str | None) -> tuple[str, str]:
     ref = explicit or _git(root, "symbolic-ref", "-q", "refs/remotes/origin/HEAD", optional=True).strip()
     if ref and (
-        ref.startswith("-") or repo_identity._run_git(root, "check-ref-format", "--allow-onelevel", ref).returncode
+        ref.startswith("-") or repo_identity.run_git(root, "check-ref-format", "--allow-onelevel", ref).returncode
     ):
         raise UsageError("Use a Git ref name for --base, not a revision expression.")
     if not ref:
@@ -110,7 +124,100 @@ def _branches(root: Path, base: str) -> list[dict[str, Any]]:
     return result
 
 
-def inventory(path: Path, base: str | None) -> dict[str, Any]:
+def _tree(root: Path, commit: str) -> str:
+    return _git(root, "rev-parse", f"{commit}^{{tree}}").strip()
+
+
+def _marker(sha: str, tree: str) -> dict[str, str]:
+    trailer = f"{_TRAILER_KEY}: v{KICKOFF_VERSION} audited={sha} tree={tree}"
+    visible = f"Dream kickoff run. Audited `{sha[:12]}`."
+    return {"trailer": trailer, "pr_body": f"<!-- {trailer} -->\n{visible}"}
+
+
+def _clean_path(identity: repo_identity.RepoIdentity) -> Path:
+    return userdirs.state_dir() / "kickoff" / f"{identity.clone_id}.json"
+
+
+def _read_clean(identity: repo_identity.RepoIdentity) -> tuple[int, str, str] | None:
+    try:
+        raw = json.loads(_clean_path(identity).read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return None
+    except OSError as exc:
+        raise DreamError(f"Cannot read the local clean kickoff record: {exc}") from exc
+    if not isinstance(raw, dict):
+        return None
+    version, commit, tree = raw.get("version"), raw.get("commit"), raw.get("tree")
+    if type(version) is int and all(isinstance(oid, str) and re.fullmatch(_OID, oid) for oid in (commit, tree)):
+        return version, commit, tree
+    return None
+
+
+def _record_clean(identity: repo_identity.RepoIdentity, sha: str, tree: str) -> None:
+    path = _clean_path(identity)
+    temp = None
+    try:
+        userdirs.ensure_private(path.parent)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+            temp = Path(handle.name)
+            json.dump({"version": KICKOFF_VERSION, "commit": sha, "tree": tree}, handle)
+        os.replace(temp, path)
+    except OSError as exc:
+        raise DreamError(f"Cannot write the local clean kickoff record: {exc}") from exc
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
+def _repeat(identity: repo_identity.RepoIdentity, sha: str, tree: str, full_audit: bool) -> dict[str, Any]:
+    def result(proceed, reason, commit=None, state=None):
+        return {"proceed": proceed, "reason": reason, "marker_commit": commit,
+                "state": state, "overridden": full_audit}
+
+    if full_audit:
+        return result(True, "The repeat guard was overridden by --full-audit.")
+    if not sha:
+        return result(True, "No base tree is known. Resolve the base before auditing.")
+    root = identity.root
+    old = None
+    pending = None
+    fmt = f"%H%x00%T%x00{_TRAILERS}"
+    fields = _git(root, "log", "--all", sha, "--grep=" + _GREP, "-z", "--format=" + fmt).split("\0")
+    for commit, commit_tree, trailers in zip(fields[0::3], fields[1::3], fields[2::3]):
+        for line in trailers.splitlines():
+            match = _MARKER.fullmatch(line)
+            if not match or tree not in (commit_tree, match[3]):
+                continue
+            ancestry = repo_identity.run_git(root, "merge-base", "--is-ancestor", commit, sha)
+            if ancestry.returncode not in (0, 1):
+                raise DreamError("Cannot check whether the kickoff marker is in the base history.")
+            if ancestry.returncode == 0 and tree == commit_tree:
+                state = "merged"
+            elif ancestry.returncode == 1 and tree == match[3]:
+                state = "pending"
+            else:
+                continue
+            version = int(match[1])
+            if version < KICKOFF_VERSION:
+                old = old or (commit, state)
+            elif version == KICKOFF_VERSION:
+                if state == "merged":
+                    return result(False, "The base tree still matches a merged kickoff.", commit, state)
+                pending = pending or commit
+    if pending:
+        return result(False, "A pending kickoff already audited this base tree.", pending, "pending")
+    clean = _read_clean(identity)
+    if clean and clean[2] == tree:
+        if clean[0] == KICKOFF_VERSION:
+            return result(False, "A local clean audit already covered this base tree.", clean[1], None)
+        if clean[0] < KICKOFF_VERSION:
+            old = old or (clean[1], None)
+    if old:
+        return result(True, "The matching audit used an older kickoff version.", *old)
+    return result(True, "No matching kickoff marker or clean audit was found.")
+
+
+def inventory(path: Path, base: str | None, *, full_audit: bool = False) -> dict[str, Any]:
     identity = repo_identity.resolve(path)
     if not identity.head:
         raise UsageError("Kickoff needs at least one commit.")
@@ -120,9 +227,11 @@ def inventory(path: Path, base: str | None) -> dict[str, Any]:
     if sha:
         counts = _git(identity.root, "rev-list", "--left-right", "--count", f"{sha}...{identity.head}").split()
         distance = {"behind": int(counts[0]), "ahead": int(counts[1])}
+    tree = _tree(identity.root, sha) if sha else ""
     return {
-        "version": 1, "head": identity.head, "branch": identity.branch or None, "dirty": dirty,
-        "base_ref": ref or None, "base_head": sha or None, "distance": distance,
+        "version": KICKOFF_VERSION, "head": identity.head, "branch": identity.branch or None, "dirty": dirty,
+        "base_ref": ref or None, "base_head": sha or None, "base_tree": tree or None, "distance": distance,
+        "repeat": _repeat(identity, sha, tree, full_audit),
         "paths": _paths(identity.root, identity.head),
         "refs": _branches(identity.root, sha),
         "limits": "Local Git evidence only. Refresh the remote and check PRs before calling any branch obsolete.",
@@ -151,21 +260,42 @@ def verify(path: Path, data: dict[str, Any]) -> dict[str, Any]:
             issues.append("The branch does not include the cached base tip.")
         if not distance.get("ahead"):
             issues.append("There are no kickoff commits to publish.")
+        expected = _marker(base, data["base_tree"])["trailer"].split(": ", 1)[1]
+        for commit in _git(root, "rev-list", f"{base}..{data['head']}").splitlines():
+            trailers = _git(root, "show", "-s", f"--format={_TRAILERS}", commit)
+            if expected not in trailers.splitlines():
+                issues.append(f"Commit {commit[:12]} has no matching Dream-Kickoff trailer.")
         # Use immutable commit IDs from this snapshot for all comparisons.
         args = (base, data["head"], "--")
         changed = _items(_git(root, "diff", "--no-ext-diff", "--name-only", "-z", *args))
         if not changed:
             issues.append("The kickoff branch has no net file changes.")
-        if repo_identity._run_git(root, "diff", "--no-ext-diff", "--check", *args).returncode:
+        if repo_identity.run_git(root, "diff", "--no-ext-diff", "--check", *args).returncode:
             issues.append("git diff --check did not pass.")
     return {"passed": not issues, "issues": issues, "changed_paths": sorted(changed),
             "scope": "Git preflight only. Repository tests, content review and remote state are separate checks."}
 
 
 def run(args: argparse.Namespace, config: Config) -> int:
-    if args.run or args.max_cost_usd is not None or args.full_audit:
-        raise UsageError("Kickoff does not use a Dream run ID, a provider budget or --full-audit.")
-    data = inventory(args.repo, args.base)
+    if args.run or args.max_cost_usd is not None:
+        raise UsageError("Kickoff does not use a Dream run ID or a provider budget.")
+    data = inventory(args.repo, args.base, full_audit=args.full_audit)
+    if args.marker or args.record_clean:
+        sha, tree = data["base_head"], data["base_tree"]
+        if not sha:
+            raise UsageError("No review base is known. Use --base with a local ref.")
+        if args.marker:
+            marker = _marker(sha, tree)
+            print(json.dumps(marker, indent=2) if args.json else f"{marker['trailer']}\n\n{marker['pr_body']}")
+        else:
+            identity = repo_identity.resolve(args.repo)
+            if data["dirty"] or identity.head != data["head"] or _tree(identity.root, identity.head) != tree:
+                raise UsageError("Record a clean audit from a clean checkout of the audited base tree.")
+            if not args.dry_run:
+                _record_clean(identity, sha, tree)
+            message = f"{'Would record' if args.dry_run else 'Recorded'} a clean kickoff at {sha[:12]}."
+            print(json.dumps({"recorded": not args.dry_run, "base_tree": tree, "message": message}) if args.json else message)
+        return 0
     if args.verify:
         data["verify"] = verify(args.repo, data)
     if args.json:
@@ -177,6 +307,7 @@ def run(args: argparse.Namespace, config: Config) -> int:
         for category, names in data["paths"].items():
             print(f"{category}: {len(names)}")
         print(f"Branch refs: {len(data['refs'])}. Use --json for the full inventory.")
+        print(data["repeat"]["reason"])
         print(data["limits"])
         if args.verify:
             print(data["verify"]["scope"])
