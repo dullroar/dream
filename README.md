@@ -33,7 +33,7 @@ For a repository-wide cleanup before a new project, use the [kickoff skill](docs
 | [AGENTS.md](./AGENTS.md) | Rules for agents. `CLAUDE.md` points to it. |
 | [docs/](./docs/README.md) | Documents for humans. Start with [requirements.md](./docs/requirements.md). |
 | [memory/](./memory/AGENTS.md) | Facts for agents. One file for each fact. |
-| [plans/](./plans/AGENTS.md) | Work plans, run by agents. The build plan is [dream-v1](./plans/dream-v1/plan.md). |
+| [plans/](./plans/AGENTS.md) | Work plans, run by agents. The build plan is [dream-v1](./plans/archive/dream-v1/plan.md). |
 | [scripts/](./scripts/AGENTS.md) | Scripts for agents and CI. |
 | `src/dream/` | The Python package. |
 | `skills/` | The product skills `dream` and `dream-now`. |
@@ -48,9 +48,9 @@ python3 scripts/build_indexes.py   # rebuild the generated indexes
 python3 scripts/check_context.py   # run the context checks
 ```
 
-## Run the plan
+## Plan archive
 
-Use [ralph-looper](https://github.com/dullroar/ralph-looper). See [docs/ralph-looper.md](./docs/ralph-looper.md).
+The v1 plan is closed. See the [acceptance record](./docs/acceptance.md) for limits and unverified behavior. For new plans, use [ralph-looper](https://github.com/dullroar/ralph-looper). See [docs/ralph-looper.md](./docs/ralph-looper.md).
 
 ## License
 

@@ -19,8 +19,6 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
-* [dream-v1/plan.md](./dream-v1/plan.md)
-  Read me when: you build or change the first version of the dream tool (CLI, adapters, providers, review and apply), or you need its design decisions.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
 

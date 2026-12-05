@@ -1,6 +1,6 @@
 # Requirements: cross-agent memory maintenance
 
-This file is the source requirements document. The owner wrote it before this repository existed, so its style differs from the other documents. Do not edit the text below to change a requirement without the owner. The work plan that implements it is `plans/dream-v1/`. Where this file suggests a layout or a file name and the plan or `AGENTS.md` differs, the plan and `AGENTS.md` are correct.
+This file is the source requirements document. The owner wrote it before this repository existed, so its style differs from the other documents. Do not edit the text below to change a requirement without the owner. The work plan that implements it is `plans/archive/dream-v1/`. Where this file suggests a layout or a file name and the plan or `AGENTS.md` differs, the plan and `AGENTS.md` are correct.
 
 ---
 
