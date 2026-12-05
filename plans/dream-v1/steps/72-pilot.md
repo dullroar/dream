@@ -1,6 +1,6 @@
 ---
 id: 72-pilot
-status: pending
+status: done
 depends_on: [53-user-docs, 70-live-smoke, 71-harness-check]
 touches:
   - docs/records/pilot.md
@@ -10,7 +10,7 @@ gate: test -s docs/records/pilot.md && grep -q "^approved-on: 20" docs/records/p
 agent: operator
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "record gate and scripts/gate.sh passed 2026-12-04; the live standard run completed; the owner rejected the sole proposal; the unchanged rerun sent zero requests"
 ---
 
 # Run a pilot dream on one repository that is not sensitive
@@ -46,4 +46,4 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+There was no approved action to apply. Review needed local recovery. The pilot is complete as a measurement. It did not establish release quality.

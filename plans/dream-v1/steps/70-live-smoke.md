@@ -1,6 +1,6 @@
 ---
 id: 70-live-smoke
-status: pending
+status: done
 depends_on: [03-owner-decisions, 34-provider-openai, 35-provider-anthropic, 40-batch-mode, 62-demo]
 touches:
   - docs/records/live-smoke.md
@@ -10,7 +10,7 @@ gate: test -s docs/records/live-smoke.md && grep -q "^approved-on: 20" docs/reco
 agent: operator
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "record gate and scripts/gate.sh passed 2026-12-04; both live standard tests completed; review recovered locally; batch not tested at owner direction"
 ---
 
 # Run one small live test for each provider, with an approved budget
@@ -47,4 +47,4 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+The owner requested standard requests only. The record names the untested batch paths and the review handoff defect.

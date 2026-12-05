@@ -1,6 +1,6 @@
 ---
 id: 80-acceptance
-status: pending
+status: done
 depends_on: [45-incremental, 60-adversarial, 61-isolation, 62-demo, 72-pilot]
 touches:
   - docs/acceptance.md
@@ -11,7 +11,7 @@ lane: none
 gate: test -s docs/acceptance.md && grep -q '^## Not proven' docs/acceptance.md && grep -q '^## Unsupported' docs/acceptance.md && bash scripts/gate.sh test_dream_acceptance.AcceptanceRecordTests.test_every_criterion_has_a_row test_dream_acceptance.AcceptanceRecordTests.test_every_row_has_evidence_that_exists
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "record gate and scripts/gate.sh passed 2026-12-04; both acceptance tests and every cited unittest passed"
 ---
 
 # Write the acceptance record: one row of evidence for each criterion
@@ -51,4 +51,4 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+The evidence record is complete. It does not accept the release. See Not proven and the pilot record.

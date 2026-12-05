@@ -1,6 +1,6 @@
 ---
 id: 71-harness-check
-status: pending
+status: done
 depends_on: [52-installer, 50-doctor]
 touches:
   - docs/records/harness-check.md
@@ -10,7 +10,7 @@ gate: test -s docs/records/harness-check.md && grep -q "^approved-on: 20" docs/r
 agent: operator
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "record gate and scripts/gate.sh passed 2026-12-04; installed doctor passed 26 checks; both skills ran in all three locations for each harness; target status stayed clean"
 ---
 
 # Install the tool and start both skills in each agent, in two repositories
@@ -45,4 +45,4 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+The Copilot check needed the shell executable-prefix permission in prompt mode. See the record for the syntax.

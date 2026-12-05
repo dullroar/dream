@@ -2,7 +2,7 @@
 
 Memory maintenance for coding agents, one Git repository at a time. Think of `VACUUM ANALYZE` for agent memory.
 
-**Status: pre-release, not yet piloted.** The commands, the adapters, the providers, review, apply and the installer are implemented and tested with a fake provider. The live checks and the pilot of plan `dream-v1` are not done. Start with [docs/install.md](./docs/install.md).
+**Status: pre-release, pilot complete.** The standard provider calls and harness checks ran. The first pilot did not produce an accepted proposal. The kickoff follow-up fixed the review handoff and improved evidence in the requests. Live batch is not verified. See the [acceptance record](./docs/acceptance.md) and the [install guide](./docs/install.md).
 
 `dream` is a Python command-line tool with two thin agent skills. You install it one time for your user. Then you run it in any Git repository. It needs no change to that repository.
 

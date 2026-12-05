@@ -22,3 +22,7 @@ Edit this index by hand. Add one line each time you add a file.
 | [research/providers.md](./research/providers.md) | Verified facts about the OpenAI and Anthropic APIs: batch, limits, retention, prices. An operator fills it. |
 | [kickoff.md](./kickoff.md) | Audit a repository before a new project and leave verified fixes in an unmerged PR. |
 | [kickoff-pilot.md](./kickoff-pilot.md) | The two-repository kickoff test and comparison with the memory workflow. |
+| [acceptance.md](./acceptance.md) | Acceptance evidence, limits and work that remains. |
+| [records/live-smoke.md](./records/live-smoke.md) | Standard API smoke tests for both providers. |
+| [records/harness-check.md](./records/harness-check.md) | Installed skill and shell checks in WSL. |
+| [records/pilot.md](./records/pilot.md) | The first repository pilot and the owner decision. |
