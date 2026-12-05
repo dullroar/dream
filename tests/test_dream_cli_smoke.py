@@ -1,4 +1,4 @@
-"""Smoke test for the CLI stub.
+"""Smoke test for the CLI. The tests of the grammar are in test_dream_cli.py.
 
 Run me when: I change src/dream/cli.py.
 """

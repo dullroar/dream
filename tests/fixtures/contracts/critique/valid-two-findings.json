@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "action_index": 0,
+      "issue": "unsupported_claim",
+      "explanation": "The action makes a general rule. Only E-00000000000000a1 shows the correction, and that is one event."
+    },
+    {
+      "action_index": 2,
+      "issue": "loss_of_meaning",
+      "explanation": "The new text removes the difference between Linux and Windows that E-00000000000000b1 shows."
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"type":"user","uuid":"c1","parentUuid":null,"sessionId":"55555555-5555-4555-8555-555555555555","cwd":"/work/demo","gitBranch":"main","isSidechain":false,"timestamp":"2026-01-07T09:00:00.000Z","message":{"role":"user","content":"Compare the two projects."}}
+{"type":"assistant","uuid":"c2","parentUuid":"c1","sessionId":"55555555-5555-4555-8555-555555555555","cwd":"/work/other","gitBranch":"main","isSidechain":false,"timestamp":"2026-01-07T09:00:05.000Z","message":{"role":"assistant","content":[{"type":"text","text":"The two projects use different lint rules."}]}}

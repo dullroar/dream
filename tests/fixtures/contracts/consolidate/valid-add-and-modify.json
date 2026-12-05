@@ -1,0 +1,30 @@
+{
+  "actions": [
+    {
+      "operation": "remember",
+      "kind": "add",
+      "target": "memory/gate-before-done.md",
+      "new_target": "",
+      "content": "---\ngist: \"Read me when: you record a step as done.\"\n---\n\nRun the gate script before you record a step as done.\n",
+      "rationale": "Two sessions show the same correction from the user.",
+      "evidence_ids": ["E-00000000000000a1", "E-00000000000000a2"],
+      "risk": "low",
+      "confidence": 0.9,
+      "depends_on": [],
+      "conflicts_needing_human": []
+    },
+    {
+      "operation": "consolidate",
+      "kind": "modify",
+      "target": "memory/testing.md",
+      "new_target": "",
+      "content": "---\ngist: \"Read me when: you write a test.\"\n---\n\nThe tests use unittest. See gate-before-done.md for the gate.\n",
+      "rationale": "The file repeated the gate rule. The new file has that rule.",
+      "evidence_ids": ["E-00000000000000b1"],
+      "risk": "medium",
+      "confidence": 0.7,
+      "depends_on": [0],
+      "conflicts_needing_human": ["One memory says that the tests use pytest. The test files use unittest."]
+    }
+  ]
+}

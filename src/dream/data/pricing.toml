@@ -1,0 +1,92 @@
+# Price table of the dream tool.
+#
+# The prices come from docs/research/providers.md. Each price is the documented
+# price for one million tokens. A batch price is the price that the provider
+# lists. It is not computed from a discount.
+#
+# Prices change. Each model has the date and the source of its prices. An
+# estimate from this table can be out of date.
+#
+# To replace this table, put a file with the name pricing.toml in the
+# configuration directory of dream. That file replaces the full table.
+#
+# Layout: [<provider>."<model>"] has currency, date and source, and one or more
+# [[<provider>."<model>".tiers]] tables. A tier with max_input_tokens applies to
+# a request with that number of input tokens or less. The last tier has no
+# max_input_tokens. It applies to all larger requests.
+
+version = 1
+unit_tokens = 1000000
+
+[anthropic."claude-haiku-5-5"]
+currency = "USD"
+date = "2026-12-02"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[[anthropic."claude-haiku-5-5".tiers]]
+max_input_tokens = 100000
+standard_input = 0.10
+standard_output = 0.50
+batch_input = 0.05
+batch_output = 0.25
+
+[[anthropic."claude-haiku-5-5".tiers]]
+standard_input = 0.50
+standard_output = 2.50
+batch_input = 0.25
+batch_output = 1.25
+
+[anthropic."claude-sonnet-5-5"]
+currency = "USD"
+date = "2026-12-02"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[[anthropic."claude-sonnet-5-5".tiers]]
+standard_input = 2.00
+standard_output = 10.00
+batch_input = 1.00
+batch_output = 5.00
+
+[anthropic."claude-opus-5-5"]
+currency = "USD"
+date = "2026-12-02"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[[anthropic."claude-opus-5-5".tiers]]
+standard_input = 4.00
+standard_output = 20.00
+batch_input = 2.00
+batch_output = 10.00
+
+[openai."gpt-5.6-luna"]
+currency = "USD"
+date = "2026-12-02"
+source = "https://developers.openai.com/api/docs/pricing"
+
+[[openai."gpt-5.6-luna".tiers]]
+standard_input = 0.20
+standard_output = 1.20
+batch_input = 0.10
+batch_output = 0.60
+
+[openai."gpt-5.6-terra"]
+currency = "USD"
+date = "2026-12-02"
+source = "https://developers.openai.com/api/docs/pricing"
+
+[[openai."gpt-5.6-terra".tiers]]
+standard_input = 2.00
+standard_output = 12.00
+batch_input = 1.00
+batch_output = 6.00
+
+[openai."gpt-5.6-sol"]
+currency = "USD"
+date = "2026-12-02"
+source = "https://developers.openai.com/api/docs/pricing"
+
+[[openai."gpt-5.6-sol".tiers]]
+standard_input = 5.00
+standard_output = 30.00
+batch_input = 2.50
+batch_output = 15.00

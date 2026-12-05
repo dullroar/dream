@@ -1,0 +1,17 @@
+{
+  "actions": [
+    {
+      "operation": "SYNCHRONIZE",
+      "kind": "Recommend",
+      "target": "docs/guide.md",
+      "new_target": "",
+      "content": "",
+      "rationale": "The guide and the command module are different. A human must decide which one is correct.",
+      "evidence_ids": ["E-00000000000000c1"],
+      "risk": "Medium",
+      "confidence": 0.5,
+      "depends_on": [],
+      "conflicts_needing_human": ["The guide names a command that the command module does not have."]
+    }
+  ]
+}

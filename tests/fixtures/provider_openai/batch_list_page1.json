@@ -1,0 +1,24 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "batch_invented_other_1",
+      "object": "batch",
+      "status": "completed",
+      "metadata": {
+        "dream_label": "run-0-extract"
+      },
+      "created_at": 1796250000
+    },
+    {
+      "id": "batch_invented_other_2",
+      "object": "batch",
+      "status": "completed",
+      "metadata": null,
+      "created_at": 1796251000
+    }
+  ],
+  "first_id": "batch_invented_other_1",
+  "last_id": "batch_invented_other_2",
+  "has_more": true
+}

@@ -1,6 +1,6 @@
 # Agent contract
 
-This repository is `dream`. It holds a Python command-line tool and two thin agent skills (`/dream` and `/dream-now`). The tool does memory maintenance for one Git repository at a time: it reads agent memories, session history and the `memory/` folder of that repository, sends prepared requests to a cloud model API, and proposes changes for a human to review.
+This repository is `dream`. It holds a Python command-line tool and three agent skills (`/dream`, `/dream-now` and `/dream-kickoff`). The tool does memory maintenance for one Git repository at a time: it reads agent memories, session history and the `memory/` folder of that repository, sends prepared requests to a cloud model API, and proposes changes for a human to review.
 
 The layout follows [repo-template](https://github.com/dullroar/repo-template). Plans run with [ralph-looper](https://github.com/dullroar/ralph-looper). The requirements are in `docs/requirements.md`.
 

@@ -1,0 +1,38 @@
+# dream v1 acceptance record
+
+This record separates tests with a fake provider from observations on installed agents and live providers. The owner requested standard API requests for the live smoke tests and pilot. No live batch request was made. This record does not accept the release. The pilot found a review handoff defect and did not produce a proposal that the owner accepted.
+
+| ID | Criterion | Evidence |
+| --- | --- | --- |
+| A01 | Install once and invoke in two unrelated repositories and a nested directory without changing target files. | test:test_dream_install.InstallTests.test_target_repository_not_changed, test:test_dream_install.InstallTests.test_launcher_runs_the_tool, file:docs/records/harness-check.md |
+| A02 | Read nested repository memory and handle missing and empty directories. | test:test_dream_adapter_memory.MemoryAdapterTests.test_nested_files_found, test:test_dream_adapter_memory.MemoryAdapterTests.test_missing_directory, test:test_dream_adapter_memory.MemoryAdapterTests.test_empty_directory |
+| A03 | Match sessions to the clone and isolate similarly named repositories, separate clones, worktrees and policy contexts. | test:test_dream_isolation.IsolationTests.test_two_repositories_with_same_name, test:test_dream_isolation.IsolationTests.test_two_clones_of_one_remote, test:test_dream_isolation.IsolationTests.test_worktree_shares_sessions_of_its_clone_only, test:test_dream_isolation.IsolationTests.test_no_record_of_other_repository_in_requests |
+| A04 | Find the planted cases, test the output contracts and assess real suggestions separately. | test:test_dream_demo.DemoTests.test_demo_finds_each_planted_case, test:test_dream_contracts.ContractTests.test_example_outputs_validate, test:test_dream_validation.ValidationTests.test_semantic_uncertainty_is_flagged, file:docs/records/pilot.md |
+| A05 | Report partial, unavailable and unrecognized source coverage. | test:test_dream_adapter_claude_code.ClaudeCodeAdapterTests.test_malformed_record_gives_partial, test:test_dream_adapter_copilot.CopilotAdapterTests.test_server_memory_reported_not_accessible, test:test_dream_adapter_codex.CodexAdapterTests.test_unknown_format_is_failed_not_guessed, file:docs/records/pilot.md |
+| A06 | Use equivalent request payloads and output contracts in both modes. | test:test_dream_batch.BatchModeTests.test_requests_equal_immediate_mode, test:test_dream_phases.PhaseTests.test_same_requests_for_both_price_modes |
+| A07 | Use only the batch transport and handle restart, partial results, expiration, cancellation and duplicate collection. | test:test_dream_batch.BatchModeTests.test_no_standard_request_made, test:test_dream_batch.BatchModeTests.test_restart_between_phases, test:test_dream_batch.BatchModeTests.test_collect_out_of_order_and_partial, test:test_dream_batch.BatchModeTests.test_expired_and_cancelled, test:test_dream_batch.BatchModeTests.test_duplicate_collect_is_harmless |
+| A08 | Run immediately without polling and checkpoint failures. | test:test_dream_now.ImmediateModeTests.test_no_batch_method_called, test:test_dream_now.ImmediateModeTests.test_failure_is_resumable, file:docs/records/live-smoke.md |
+| A09 | Make no model call for unchanged inputs, send deltas and invalidate stale contracts. | test:test_dream_incremental.IncrementalTests.test_second_run_with_no_change_makes_zero_calls, test:test_dream_incremental.IncrementalTests.test_one_changed_source_sends_only_its_delta, test:test_dream_incremental.IncrementalTests.test_contract_change_invalidates, file:docs/records/pilot.md |
+| A10 | Enforce the ceiling, refuse a standard fallback and stop for unknown prices. | test:test_dream_phases.PhaseTests.test_budget_checked_before_each_phase, test:test_dream_batch.BatchModeTests.test_no_standard_request_made, test:test_dream_pricing.PricingTests.test_unknown_model_stops |
+| A11 | Keep hostile source text, traversal, symlinks, secrets and local policy changes from authorizing transmission or writes. | test:test_dream_adversarial.AdversarialTests.test_instruction_in_transcript_cannot_authorize, test:test_dream_adversarial.AdversarialTests.test_model_output_path_traversal_rejected, test:test_dream_adversarial.AdversarialTests.test_model_output_symlink_target_rejected, test:test_dream_adversarial.AdversarialTests.test_secret_fixture_never_in_any_request, test:test_dream_adversarial.AdversarialTests.test_repo_config_cannot_widen_sources_or_budget |
+| A12 | Validate evidence and patches, revalidate stale changes, preserve dirty files and require approval. | test:test_dream_validation.ValidationTests.test_unknown_evidence_id_rejected, test:test_dream_validation.ValidationTests.test_git_accepts_the_diff, test:test_dream_apply.ApplyTests.test_changed_target_refused, test:test_dream_apply.ApplyTests.test_dirty_other_files_untouched, test:test_dream_apply.ApplyTests.test_unapproved_action_refused, test:test_dream_apply.ApplyTests.test_no_commit_and_no_push |
+| A13 | Persist decisions and pending recommendations. Require new evidence to repeat a rejected action. | test:test_dream_decisions.DecisionTests.test_rejected_action_not_proposed_again, test:test_dream_decisions.DecisionTests.test_new_evidence_permits_it_again, test:test_dream_decisions.DecisionTests.test_pending_survives_restart |
+| A14 | Provide reports, manifests, dry-run inventory, doctor output and operating documents. | test:test_dream_review.ReviewTests.test_report_sections, test:test_dream_review.ReviewTests.test_manifest_fields, test:test_dream_orchestrator.OrchestratorTests.test_dry_run_inventory_makes_no_call, test:test_dream_doctor.DoctorTests.test_reports_each_section, file:docs/README.md, file:docs/records/harness-check.md |
+
+The limits below describe the first pilot. The subsequent [kickoff pilot](kickoff-pilot.md) verified that standard runs reached review without local recovery. It did not verify live batch or live apply.
+
+## Not proven
+
+- A04. The fake demonstration proves the planted cases. The owner rejected the first pilot proposal. The follow-up produced two recommendations and no applicable patch. Its critique findings were not visible in the standard review. These runs do not establish production semantic quality.
+- A07. Live batch creation, collection, restart, cancellation and expiration were out of scope. The simulated tests are not provider evidence.
+- A08. The live standard requests completed, but review needed offline recovery of a missing validation artifact. The unassisted CLI handoff did not pass. Provider failure recovery was tested without a live provider.
+- A09. The listed contract test proves invalidation for a change in a versioned contract. It does not establish a separate live test for each prompt, schema or policy change.
+- A10. Run costs use provider token usage and the local price table. They were not checked against the provider invoices.
+- A12. The owner approved no pilot action. Live apply was not exercised. Apply behavior is covered by deterministic tests.
+
+## Unsupported
+
+- GitHub Copilot server-side memory and editor-extension sessions are not available to this tool. It does not read the local `session-store.db`.
+- Codex `memories_v2/` and memory files without a repository linkage are not read.
+- Claude Code memory moved with custom project or memory settings, tool payloads and deleted sessions are not read.
+- The live harness checks cover only the CLI versions and environment in [the harness record](records/harness-check.md). Other versions, native Windows skill loading and editor integrations are not verified. The full source limits are in [Adapter limits](adapter-limits.md).

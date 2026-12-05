@@ -1,0 +1,15 @@
+{
+  "id": "resp_invented_003",
+  "object": "response",
+  "status": "incomplete",
+  "incomplete_details": {
+    "reason": "max_output_tokens"
+  },
+  "model": "gpt-5.6-luna",
+  "output": [],
+  "usage": {
+    "input_tokens": 70,
+    "output_tokens": 16,
+    "total_tokens": 86
+  }
+}
