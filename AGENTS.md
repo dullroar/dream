@@ -34,7 +34,7 @@ Every repository has these directories. Add other directories when the project n
 | `plans/` | Work plans. One folder for each plan. | `plans/AGENTS.md` (generated) |
 | `scripts/` | Scripts for agents and CI: run, test, debug, build. | `scripts/AGENTS.md` (generated) |
 | `src/dream/` | The Python package: CLI, orchestrator, source adapters, provider adapters, schemas and prompts. | none |
-| `skills/` | The product skills `dream` and `dream-now`. The installer copies them. | none |
+| `skills/` | The product skills `dream`, `dream-now` and `dream-kickoff`. The installer copies them. | none |
 | `tests/` | Tests. Product tests are `test_dream_*.py`. | none |
 
 ### How to load context
