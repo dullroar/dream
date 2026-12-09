@@ -30,6 +30,8 @@ jobs:
           echo "$RUNNER_TEMP/controls-venv/bin" >> "$GITHUB_PATH"
       - name: Run the ci profile of the controls
         run: python3 -m deterministic_controls check --root . --profile ci --format json --report "$RUNNER_TEMP/controls.json"
+      - name: Run the plan preflight on all plans
+        run: python3 scripts/plan_preflight.py --all
       - name: Upload the controls report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
