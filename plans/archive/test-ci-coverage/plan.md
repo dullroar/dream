@@ -10,8 +10,8 @@ Reduce repeated parsing, fixture construction and equivalent assertions where th
 
 Default branch `main`. These entries come from the tracked tree. Confirm branch protection, exact checks, timings and the complete local inventory in step 01.
 
-- [.github/workflows/context.yml](../../.github/workflows/context.yml) runs on pull_request, push, workflow_dispatch with jobs context. Entry points include `python3 scripts/secret_guard.py --tracked`, `python3 scripts/secret_guard.py --range "$BASE_SHA..$HEAD_SHA"`, `python3 scripts/plan_preflight.py --all`.
-- [.github/workflows/tests.yml](../../.github/workflows/tests.yml) runs on pull_request, push, workflow_dispatch with jobs tests (${{ matrix.os }}). Entry points include `python -m unittest discover -s tests -p "test_dream_*.py" -v`.
+- [.github/workflows/context.yml](../../../.github/workflows/context.yml) runs on pull_request, push, workflow_dispatch with jobs context. Entry points include `python3 scripts/secret_guard.py --tracked`, `python3 scripts/secret_guard.py --range "$BASE_SHA..$HEAD_SHA"`, `python3 scripts/plan_preflight.py --all`.
+- [.github/workflows/tests.yml](../../../.github/workflows/tests.yml) runs on pull_request, push, workflow_dispatch with jobs tests (${{ matrix.os }}). Entry points include `python -m unittest discover -s tests -p "test_dream_*.py" -v`.
 
 Profile `python -m unittest discover -s tests -p "test_dream_*.py" -v` by adapter and workflow. Start with config and JSON contract reads, workspace metadata and repeated synthetic Claude, Codex and Copilot session trees. Compare CLI smoke and acceptance setup with adapter fixtures and share immutable fixture input where appropriate.
 
