@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -19,6 +20,47 @@ from dream.errors import UsageError
 
 
 class KickoffTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        holder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(holder.cleanup)
+        cls.seed = Path(holder.name) / "seed"
+        cls.seed.mkdir()
+        template = Path(holder.name) / "empty-template"
+        template.mkdir()
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        env.update({
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
+            "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+        })
+
+        def git(*args):
+            return subprocess.run(
+                ["git", *args], cwd=cls.seed, env=env, check=True, capture_output=True, text=True
+            ).stdout.strip()
+
+        git("init", "-q", "-b", "main", f"--template={template}")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        git("config", "core.autocrlf", "false")
+        for path, body in {
+            "memory/lesson.md": "One useful fact.\n",
+            "plans/archive/old/spec.md": "historical\n",
+            "docs/guide.md": "guide\n",
+            ".github/workflows/test.yml": "name: test\n",
+            "pyproject.toml": "[tool.ruff]\n",
+        }.items():
+            file = cls.seed / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(body, encoding="utf-8", newline="\n")
+        git("add", ".")
+        git("commit", "-qm", "Base")
+        cls.seed_base = git("rev-parse", "HEAD")
+        git("update-ref", "refs/remotes/origin/main", cls.seed_base)
+        git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -30,20 +72,8 @@ class KickoffTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.root = Path(self.temp.name).resolve()
-        self.git("init", "-q", "-b", "main")
-        self.git("config", "user.name", "Fixture")
-        self.git("config", "user.email", "fixture@example.invalid")
-        self.git("config", "core.autocrlf", "false")
-        self.write("memory/lesson.md", "One useful fact.\n")
-        self.write("plans/archive/old/spec.md", "historical\n")
-        self.write("docs/guide.md", "guide\n")
-        self.write(".github/workflows/test.yml", "name: test\n")
-        self.write("pyproject.toml", "[tool.ruff]\n")
-        self.git("add", ".")
-        self.git("commit", "-qm", "Base")
-        self.base = self.git("rev-parse", "HEAD")
-        self.git("update-ref", "refs/remotes/origin/main", self.base)
-        self.git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        shutil.copytree(self.seed, self.root, dirs_exist_ok=True)
+        self.base = self.seed_base
 
     def write(self, path, body):
         file = self.root / path

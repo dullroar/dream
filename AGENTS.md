@@ -23,6 +23,12 @@ The layout follows [repo-template](https://github.com/dullroar/repo-template). P
 5. **Do not weaken the controls.** You may run the local checks at any time. CI runs them in all cases. Do not change or disable the controls, the pin (`scripts/controls-requirements.txt`), `controls.toml` or the workflows to make an unrelated task pass. The driver checks the gate and `touches` of each step. A change to the gate or a file outside `touches` fails the step. For routing, see `docs/routing.md`.
 6. User instructions come first. If sources conflict, use this order: user, this file, the named plan, `docs/`, `memory/`, code and tests, old notes.
 
+<!-- BEGIN SHARED IMPLEMENTATION RULE -->
+## Implementation rule
+
+Before planning or changing code, confirm the need and trace the callers and data. Choose a solution in this order: existing repository code, standard library or platform features, installed dependencies, then a small complete implementation. Justify each new dependency, abstraction or option with a current requirement. Remove obsolete code when the contract permits it. Preserve security, accessibility, validation, error handling, correctness and effective tests.
+<!-- END SHARED IMPLEMENTATION RULE -->
+
 ## Directory structure
 
 Every repository has these directories. Add other directories when the project needs them.
@@ -80,6 +86,13 @@ Every repository has these directories. Add other directories when the project n
 ### Generated indexes
 
 Run `python3 scripts/build_indexes.py` after any change to a memory, a plan or a script. CI runs the same script with `--check` and fails if an index is stale. Run `python3 scripts/check_context.py` to run all checks.
+
+## Test maintenance
+
+- Load shared immutable fixture metadata once per run or isolated worker. If its input can change, validate the snapshot and refresh it when content, validation, replacement or availability changes. Keep parser tests that exercise multiple inputs.
+- The kickoff tests build a synthetic Git seed once. Copy the complete seed into an independent repository for each test. Do not share mutable files, refs, indexes, objects, homes or state. Do not use hardlinks or Git alternates. Keep synthetic fixtures free of real user data.
+- Before adding a test or retiring an assertion, find the existing owner and compare the invariant, input, observable effect, layer and execution environment. Keep separate assertions for different boundaries. If an assertion is retired, map it to its retained owner and update every affected requirement and gate link. Verify the retained assertion detects the failure.
+- Preserve the Linux and Windows product matrix and the full local gate. A focused test supplements the full gate; it does not replace it. Run `bash scripts/gate.sh` and the applicable hosted checks against the exact candidate. Record the commit and any local changes. Report skipped tests and their reasons; a skip is not a pass for that behavior.
 
 ## Validation
 
