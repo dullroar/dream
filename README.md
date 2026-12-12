@@ -52,6 +52,8 @@ python3 scripts/check_context.py   # run the context checks
 
 The v1 plan is closed. See the [acceptance record](./docs/acceptance.md) for limits and unverified behavior. For new plans, use [ralph-looper](https://github.com/dullroar/ralph-looper). See [docs/ralph-looper.md](./docs/ralph-looper.md).
 
+Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.
+
 ## License
 
 MIT. See [LICENSE](./LICENSE).
