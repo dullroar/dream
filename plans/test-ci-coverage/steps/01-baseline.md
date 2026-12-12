@@ -1,13 +1,13 @@
 ---
 id: 01-baseline
-status: pending
+status: done
 depends_on: []
 touches:
   - "plans/test-ci-coverage/records/baseline.md"
 lane: none
 gate: "test -s plans/test-ci-coverage/records/baseline.md && python3 scripts/plan_preflight.py --all"
 requirements: [R1]
-evidence: ""
+evidence: "Verified the baseline record and preflight. All 596 product tests and the complete local gate passed three times. Existing Linux and Windows matrix outcomes are recorded. The kickoff suite has 81 identical fixture Git setup starts and a bounded trial."
 ---
 
 # Measure the complete current gate
