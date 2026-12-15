@@ -48,4 +48,7 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- Revision checked: `1fe38bb123ef6909c732c44223277846520574e2`. Runner: `4f353ef18f656c9edae0e703148a8f85d02a75aa`.
+- Commands: `levels.py validate` (ok); `python3 tests/test_levels_parity.py` (6 tests OK); `checkpoint.py check ... --level full` (CHECK PASSED, 20.0 s); `suite_ids.py compare` (equal, 596 IDs); `evidence.py status` (verdict fresh).
+- Skipped: hosted CI on the exact head (not run here; next: hosted `tests` workflow). The `context.yml` controls (not tests).
+- Details are in `plans/test-levels/records/declare.md`.
