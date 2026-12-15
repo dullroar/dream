@@ -1,6 +1,6 @@
 ---
 id: f01-audit
-status: pending
+status: done
 depends_on: []
 touches:
   - plans/test-levels/records/audit.md
@@ -9,9 +9,9 @@ touches:
 lane: none
 requirements: [R1]
 gate: test -s plans/test-levels/records/audit.md && grep -Eq '^base-commit: [0-9a-f]{40}$' plans/test-levels/records/audit.md && grep -q '^ci-command: ' plans/test-levels/records/audit.md && grep -Eq '^run-3-seconds: [0-9.]+$' plans/test-levels/records/audit.md && (grep -q '^result: pass$' plans/test-levels/records/audit.md || grep -q '^report-split: yes$' plans/test-levels/records/audit.md) && (test ! -f scripts/build_indexes.py || python3 scripts/build_indexes.py --check) && python3 scripts/plan_preflight.py plans/test-levels && (test ! -f scripts/check_context.py || python3 scripts/check_context.py) && git diff --check
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-15T16:05:59Z"
+evidence: gate passed 2026-12-15 at tree 29ecd3cd4f53 (driver-verified)
 ---
 
 # Audit the base state and the test IDs
@@ -43,4 +43,6 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- Revision of the audit: `d7a93bf6e6aaba22e8bb79720035a939595ff69f` (committed state of the target).
+- Commands run: `python3 scripts/build_indexes.py` (index refreshed, committed); the audit command above (exit 0, `result: pass`); the gate (pass).
+- Skipped: the `context.yml` controls commands (not tests; the pinned venv was not installed). Windows run (host is Linux). Risk: low. Next verification: hosted CI.
