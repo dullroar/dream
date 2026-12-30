@@ -52,6 +52,8 @@ For a repository-wide kickoff audit, start the `dream-kickoff` skill with the sa
 
 In a shell, the memory commands are `dream` and `dream-now`. `dream` is the same as `dream submit`. `dream-now` is the same as `dream now`.
 
+In Codex, `$dream` starts an agent review by default. Ask for batch mode to use the provider. The shell command `dream` always selects the batch workflow when you give it no arguments. Updating the clone does not update installed skills or launchers.
+
 Claude Code: third parties report a built-in `/dream` command. The official documentation does not describe it. If it exists, a personal skill with the same name replaces it in a local terminal session. If you want to keep both, install with `--name-prefix`.
 
 ## After the install

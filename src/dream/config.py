@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
-from dream import userdirs
+from dream import prose, userdirs
 from dream.errors import UsageError
 
 CONFIG_FILE_NAME = "config.toml"
@@ -45,6 +46,11 @@ class Repository:
     memory_directory: str = "memory"
     incremental: bool = True
     include_session_history: bool = True
+
+
+@dataclass(frozen=True)
+class Apply:
+    allowed_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -94,6 +100,7 @@ class Config:
     limits: Limits = field(default_factory=Limits)
     retention: Retention = field(default_factory=Retention)
     escalation: Escalation = field(default_factory=Escalation)
+    apply: Apply = field(default_factory=Apply)
 
 
 # Integer keys that can be zero. All other integer keys must be 1 or more.
@@ -159,7 +166,9 @@ def _check_value(source: str, section: str, name: str, default: Any, value: Any)
     if isinstance(default, tuple):
         if not isinstance(value, list) or not all(isinstance(item, str) and item for item in value):
             raise _fail(source, key, "must be a list of strings that are not empty")
-        return tuple(value)
+        if section == "apply" and any(not (prose.document(p) and prose.eligible(p)) for p in value):
+            raise _fail(source, key, "must name exact supported root guides, AGENTS.md or current Markdown under docs/")
+        return tuple(dict.fromkeys(value)) if section == "apply" else tuple(value)
     if not isinstance(value, str):
         raise _fail(source, key, "must be a string")
     if (section, name) == ("models", "provider") and value not in ("",) + PROVIDERS:
@@ -170,10 +179,10 @@ def _check_value(source: str, section: str, name: str, default: Any, value: Any)
 
 
 def _is_safe_relative(text: str) -> bool:
-    if not text:
+    if not text or any(c in text for c in "*?[]"):
         return False
     posix, windows = PurePosixPath(text), PureWindowsPath(text)
-    if posix.is_absolute() or windows.is_absolute() or windows.drive or windows.root:
+    if not windows.parts or posix.is_absolute() or windows.is_absolute() or windows.drive or windows.root:
         return False
     return ".." not in posix.parts and ".." not in windows.parts
 
@@ -228,6 +237,31 @@ def load_config(path: Path | None = None) -> Config:
     if not path.exists():
         return Config()
     return parse_config(_read_toml(path), path.name)
+
+
+def apply_file(clone_id: str) -> Path:
+    """The same local clone key as the submission policy. Never use a remote name."""
+    if not re.fullmatch("[0-9a-f]{64}", clone_id):
+        raise UsageError("Invalid clone identifier for document permissions.")
+    return userdirs.config_dir() / "apply" / f"{clone_id}.toml"
+
+
+def for_clone(config: Config, clone_id: str) -> Config:
+    """A private list replaces the global list, including when it is empty."""
+    path = apply_file(clone_id)
+    if path.parent.is_symlink() or path.is_symlink():
+        raise UsageError("The document permission file and its folder must not be symbolic links.")
+    try:
+        path.stat()
+    except FileNotFoundError:
+        return config
+    except OSError as exc:
+        raise UsageError(f"Cannot check document permissions: {exc}") from exc
+    data = _read_toml(path)
+    if set(data) != {"allowed_paths"}:
+        raise UsageError(f"{path.name}: expected only allowed_paths in the clone file.")
+    scope = parse_config({"apply": data}, path.name).apply
+    return dataclasses.replace(config, apply=scope)
 
 
 def require_models(config: Config) -> None:

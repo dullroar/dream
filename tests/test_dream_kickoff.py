@@ -198,6 +198,19 @@ class KickoffTests(unittest.TestCase):
         self.write("docs/guide.md", "dirty\n")
         self.assertFalse(verify(self.root, inventory(self.root, None))["passed"])
 
+    def test_scope_includes_reverted_code_and_executable_docs(self):
+        marker, _ = self.mark_branch()
+        self.write("src/main.py", "pass\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "Code", "-m", marker["trailer"])
+        self.git("rm", "-q", "src/main.py")
+        self.git("update-index", "--chmod=+x", "docs/guide.md")
+        self.git("commit", "-qm", "Revert and change mode", "-m", marker["trailer"])
+        result = verify(self.root, inventory(self.root, None))
+        self.assertFalse(result["passed"])
+        for path in ("src/main.py", "docs/guide.md"):
+            self.assertTrue(any("outside Dream scope" in issue and path in issue for issue in result["issues"]))
+
     def test_verify_refuses_behind_base_and_added_whitespace(self):
         self.git("switch", "-qc", "other")
         self.write("docs/new.md", "other\n")

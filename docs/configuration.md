@@ -62,6 +62,27 @@ See [adapter-limits.md](./adapter-limits.md) for what each agent source can and 
 | `incremental` | `true` | Read only the changes since the last dream. `--full-audit` reads all sources again for one call. |
 | `include_session_history` | `true` | Read the session transcripts. The tool sends them only when the authorization permits transcripts. |
 
+### Apply
+
+The default is `allowed_paths = []`. This permits Markdown memory only. To allow selected documents as well, put exact paths in the user file. This example applies to each repository that uses this configuration.
+
+```toml
+[apply]
+allowed_paths = ["README.md", "AGENTS.md", "docs/guide.md"]
+```
+
+For one clone, use `dream doctor` in the clone. The repository check for documents shows the effective list and the path to `apply/<clone_id>.toml` in your private configuration directory. Put only this key in that file, without a section header.
+
+```toml
+allowed_paths = ["README.md", "AGENTS.md", "docs/tool-reference.md"]
+```
+
+This list replaces the global list. An empty list restores memory-only access for that clone. Remove the override to inherit the global list. Linked worktrees share a key based on the common Git directory. Check again if you move or clone the repository. The file does not authorize a provider, transcripts or automatic edits.
+
+Use root `README.md`, `AGENTS.md`, `HANDOFF.md`, `DISCOVERY.md`, `ROADMAP.md` or individual current Markdown guides under `docs/`. The last three root guides become document sources only when selected. Check what a provider run can send before you authorize it. Do not list runtime inputs, specifications, generated files or executable examples. The parser rejects globs and paths outside these locations. A repository cannot grant permission through `.dream.toml`. Each correction needs review and approval.
+
+This setting does not limit the documents the adapters read. On a Git change, the tool also revisits these selected documents even if their text did not change. This can increase the cost. Check `dream --dry-run` before the next submission.
+
 ### `[safety]`
 
 | Key | Default | Meaning |

@@ -76,6 +76,18 @@ class DocumentsAdapterTests(unittest.TestCase):
         self.assertIsInstance(ADAPTER, SourceAdapter)
         self.assertEqual(ADAPTER.name, "documents")
 
+    def test_reject_plain_path_before_a_scan_can_start_at_the_filesystem_root(self):
+        with self.assertRaisesRegex(TypeError, "RepoIdentity"):
+            SourceContext(repo=self.root, config=default_config(), home=self.home)
+
+    def test_root_guides_require_specific_opt_in(self):
+        for name in ("HANDOFF.md", "ROADMAP.md", "ROUTING.md", "DISCOVERY.md"):
+            write(self.root / name, "Example.\n")
+        self.assertEqual(self.locators(), [])
+        cfg = default_config()
+        scope = dataclasses.replace(cfg.apply, allowed_paths=("HANDOFF.md",))
+        self.assertEqual(self.locators(config=dataclasses.replace(cfg, apply=scope)), ["HANDOFF.md"])
+
     def test_instruction_files_found(self):
         expected = {
             "AGENTS.md": "# Root contract\n",

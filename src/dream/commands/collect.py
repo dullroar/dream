@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from dream import batch_runner, engine, locks, policy, pricing, repo_identity
-from dream.config import REPO_CONFIG_FILE_NAME, Config, merge_repo_config
+from dream.config import REPO_CONFIG_FILE_NAME, Config, for_clone, merge_repo_config
 from dream.errors import EXIT_FAILED, EXIT_OK, DreamError
 from dream.provider_select import get_provider
 from dream.state import StateStore
@@ -73,7 +73,7 @@ def execute(
             for row in _runs(store, args):
                 report: dict[str, Any] = {"run_id": row["run_id"], "repo_root": row["repo_root"]}
                 try:
-                    run_config = _config_for(config, row["repo_root"] or "")
+                    run_config = _config_for(for_clone(config, row["clone_id"]), row["repo_root"] or "")
                     if args.max_cost_usd is not None:
                         run_config = dataclasses.replace(
                             run_config,

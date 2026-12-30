@@ -11,6 +11,7 @@ Instructions (trust ``instructions``):
 
 Documents (trust ``approved_spec``):
 
+- additional root guides only with explicit document permission;
 - each file whose name starts with ``README``, at all depths;
 - each Markdown file below ``docs``, ``specs``, ``plans`` and ``adr``.
 
@@ -37,7 +38,7 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 
-from dream import pathsafe, redact
+from dream import pathsafe, prose, redact
 from dream.adapters.base import SourceAdapter, SourceContext
 from dream.adapters.repository_memory import format_watermark, parse_watermark
 from dream.errors import DreamError
@@ -175,6 +176,12 @@ class DocumentsAdapter(SourceAdapter):
         candidates: list[tuple[str, str, str]] = []  # (locator, path, kind)
         unread: list[pathsafe.Skipped] = []
         self._walk(real_root, real_root, memory, off, candidates, unread)
+        # Additional root guides are opt-in. Do not expand the default
+        # transmission scope, follow a link or bypass memory exclusions.
+        for name in sorted(prose.ROOT_GUIDES.intersection(context.config.apply.allowed_paths)):
+            path = os.path.join(real_root, name)
+            if _same_path(os.path.realpath(path), path) and os.path.isfile(path) and not _same_path(memory, path):
+                candidates.append((name, path, KIND_DOCUMENTS))
         candidates.sort(key=lambda item: item[0].split("/"))
 
         records: list[Record] = []

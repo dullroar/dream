@@ -15,6 +15,7 @@ Read the list. Open only the files whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
-<!-- Nothing to list yet. -->
+* [generated-index-ownership.md](./generated-index-ownership.md)
+  Read me when: a dream finds stale README or AGENTS indexes, or several agents need to update related topics.
 
 <!-- END GENERATED INDEX -->

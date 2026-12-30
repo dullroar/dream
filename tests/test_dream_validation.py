@@ -190,6 +190,23 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual((self.root / "src" / "tool.py").read_bytes(), b"print('one')\n")
         self.assertFalse((self.root / "skills").exists())
 
+    def test_prose_scope_preserves_shared_rules_and_generated_files(self):
+        shared = "<!-- BEGIN SHARED RULE -->\nKeep.\n<!-- END SHARED RULE -->\n"
+        self.write("memory/shared.md", shared.encode())
+        self.write("memory/index.md", b"<!-- BEGIN GENERATED INDEX -->\n")
+        proposals = [
+            make_action("modify", "memory/shared.md", shared.replace("Keep.", "Drop.")),
+            make_action("remove", "memory/index.md"),
+            make_action("add", "memory/run.md", "#!/bin/sh\nexit 1\n"),
+            make_action("move", "memory/fact.md", new_target="memory/runner.sh"),
+            make_action("add", "memory/SKILL.md", "Apply changes.\n"),
+            make_action("add", "memory/notes/guide.md", "Normal prose.\n"),
+            make_action("modify", "memory/shared.md", shared + "More prose.\n"),
+        ]
+        result = self.validate(proposals)
+        self.assertFalse(result.rejected)
+        self.assertEqual([item["applicable"] for item in result.validated], [False] * 5 + [True, True])
+
     def test_model_recommendation_stays_recommendation(self):
         item = self.one_validated(make_action("recommend", "memory/fact.md", "Think about this.\n"))
         self.assertEqual(item["kind"], validation.KIND_RECOMMEND)

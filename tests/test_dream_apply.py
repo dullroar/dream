@@ -417,6 +417,22 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(second.applied, [dependent])
         self.assertEqual(run.state, engine.APPLIED)
 
+    def test_first_parallel_topics_warn_once_per_generated_index(self):
+        root_index = "<!-- BEGIN GENERATED CONTEXT INDEX -->\n<!-- END GENERATED CONTEXT INDEX -->\n"
+        nested_index = "<!-- BEGIN GENERATED INDEX -->\n<!-- END GENERATED INDEX -->\n"
+        self.write("README.md", root_index)
+        self.write("memory/new/AGENTS.md", nested_index)
+        run, ids = self.make_run([
+            model_action("add", "memory/new/one.md", "One.\n"),
+            model_action("add", "memory/new/two.md", "Two.\n"),
+        ])
+        self.approve(run, ids)
+        result = apply_module.apply(run, ids, self.identity())
+        warnings = [item for item in result.index_warnings if "Generated index" in item["message"]]
+        self.assertCountEqual([item["path"] for item in warnings], ["README.md", "memory/new/AGENTS.md"])
+        self.assertEqual(self.read("README.md"), root_index)
+        self.assertEqual(self.read("memory/new/AGENTS.md"), nested_index)
+
     def test_index_check_reported(self):
         run, ids = self.make_run(
             [model_action("modify", "memory/fact.md", FACT + "See [gone](gone.md).\n")]

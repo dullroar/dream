@@ -524,6 +524,10 @@ def build_review(
         entry = _manifest_action(item, state)
         if entry["applicable"]:
             diffs[entry["action_id"]] = item["diff"]
+        elif item.get("proposed_kind") == "recommend" and re.fullmatch(
+            r"plans/[a-z0-9][a-z0-9-]*/plan[.]md", entry["target"]
+        ) and item.get("content"):
+            entry["plan_draft"] = _clean(item["content"])
         actions.append(entry)
     skipped = _patch_selection(actions, diffs)
     for entry in actions:
@@ -734,7 +738,12 @@ def _recommendation_lines(action: Mapping[str, Any]) -> list[str]:
     lines.append(f"- Proposed kind: {_inline(action['proposed_kind'])}")
     if action["recommendation_reason"]:
         lines.append(f"- Why the tool does not apply it: {_inline(action['recommendation_reason'])}")
-    lines += ["- The tool does not apply this recommendation. You can do the change yourself.", ""]
+    if action.get("plan_draft"):
+        lines += ["", "Draft for ralph-looper. Review the evidence, paths and gates before adoption.",
+                  "Dream does not create a plan directory or run these commands.", ""]
+        lines += _fenced(action["plan_draft"], "markdown") + [""]
+    else:
+        lines += ["- The tool does not apply this recommendation. You can do the change yourself.", ""]
     return lines
 
 

@@ -13,7 +13,7 @@ import json
 from typing import Any
 
 from dream import policy, repo_identity
-from dream.config import PROVIDERS, REPO_CONFIG_FILE_NAME, Config, merge_repo_config
+from dream.config import PROVIDERS, REPO_CONFIG_FILE_NAME, Config, for_clone, merge_repo_config
 from dream.errors import EXIT_OK, UsageError
 from dream.policy import CLASSIFICATIONS
 
@@ -55,6 +55,7 @@ def summary_lines(
         "Provider that gets the data: " + ", ".join(providers),
         f"Classification: {classification}",
         "The tool will send text from these sources of this repository: " + (", ".join(enabled) or "none") + ".",
+        "Selected documents for review: " + (", ".join(config.apply.allowed_paths) or "none") + ".",
         "Session transcripts of the agents: " + ("permitted." if history else "not permitted. The tool does not send them."),
         "The tool removes secret-like values before it sends text. It sends no data of another repository.",
     ]
@@ -85,7 +86,7 @@ def execute(args: argparse.Namespace, config: Config) -> int:
         raise UsageError("Name the provider to permit with --provider. The providers are: " + ", ".join(PROVIDERS) + ".")
     if args.classification is None:
         raise UsageError("Give the classification of the repository with --classification: " + ", ".join(CLASSIFICATIONS) + ".")
-    merged, _ = merge_repo_config(config, identity.root / REPO_CONFIG_FILE_NAME)
+    merged, _ = merge_repo_config(for_clone(config, identity.clone_id), identity.root / REPO_CONFIG_FILE_NAME)
     sources = (policy.SOURCE_TRANSCRIPTS,) if args.allow_transcripts else ()
 
     # Show what will be sent to which provider before the write.

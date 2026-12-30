@@ -24,7 +24,9 @@ from typing import Any, Mapping
 
 from dream import adapters, policy, pricing, repo_identity, userdirs
 from dream.adapters.base import SourceContext
-from dream.config import CONFIG_FILE_NAME, PROVIDERS, REPO_CONFIG_FILE_NAME, Config, load_config, merge_repo_config
+from dream.config import (
+    CONFIG_FILE_NAME, PROVIDERS, REPO_CONFIG_FILE_NAME, Config, apply_file, for_clone, load_config, merge_repo_config,
+)
 from dream.errors import EXIT_FAILED, EXIT_OK, DreamError
 from dream.providers import anthropic as anthropic_provider
 from dream.providers import openai as openai_provider
@@ -238,6 +240,14 @@ def _check_repository(repo: Path, config: Config) -> tuple[RepoIdentity | None, 
     except DreamError as exc:
         return None, config, [Check(SECTION_REPOSITORY, "root", FAIL, str(exc))]
     checks = [Check(SECTION_REPOSITORY, "root", OK, str(identity.root))]
+
+    try:
+        config = for_clone(config, identity.clone_id)
+        names = ", ".join(config.apply.allowed_paths) or "memory only"
+        checks.append(Check(SECTION_REPOSITORY, "documents", OK,
+                            f"{names}. Clone override: {apply_file(identity.clone_id)}"))
+    except DreamError as exc:
+        checks.append(Check(SECTION_REPOSITORY, "documents", FAIL, str(exc)))
 
     try:
         config, warnings = merge_repo_config(config, identity.root / REPO_CONFIG_FILE_NAME)

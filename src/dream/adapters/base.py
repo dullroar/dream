@@ -29,6 +29,11 @@ class SourceContext:
     home: Path
     watermark: str | None = None
 
+    def __post_init__(self) -> None:
+        # Path.root is the filesystem root, not the repository directory.
+        if not isinstance(getattr(self.repo, "root", None), Path):
+            raise TypeError("SourceContext requires a RepoIdentity. Resolve the repository first.")
+
 
 class SourceAdapter(ABC):
     """Read one source and return normalized records.
