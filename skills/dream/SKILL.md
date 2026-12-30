@@ -47,7 +47,7 @@ Show the state, collect completed results and explain the report. If a command f
 
 For a CLI run, read the report path printed by `dream review`. Verify proposed changes against current evidence. Separate facts from patterns inferred across independent sessions. Preserve exceptions and evidence links. Replace emphatic or duplicate AGENTS.md guidance with plain language only if it retains permissions, exceptions, required checks and failure conditions. Preserve shared and generated sections.
 
-For a verified code issue, check existing plans first. Use the repository's plan template, including spec.md and requirement IDs where applicable. Do not start ralph-looper. Include evidence, risks, goal.md, plan.md with a gist and steps/<id>.md with id, status pending, depends_on, touches, lane, a focused gate and empty evidence. Verify paths and commands independently. Flag unknowns. Keep drafts in the report or response. Do not create an active plan, run its gates or change functionality.
+For a verified code issue, check existing plans first. Use the repository's plan template, including spec.md and requirement IDs where applicable. Do not start ralph-looper. Include evidence, risks, goal.md, plan.md with a gist and steps/<id>.md with id, status pending, depends_on, touches, lane, a focused gate and empty evidence. Verify paths and commands independently. Check how the target reads step front matter. Keep each gate on one line when the parser reads one line at a time. Confirm the entire command survives parsing without running it. Flag unknowns. Keep drafts in the report or response. Do not create an active plan, run its gates or change functionality.
 
 ## Rules
 
