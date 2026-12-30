@@ -336,12 +336,15 @@ def consolidate_requests(
     for item in _unique(evidence):
         identifiers = _own_ids(item)
         if identifiers & (wanted - present):
-            excerpt = "\n" + evidence_block(item, max_chars=3000)
-            candidate_user = render([*excerpts, excerpt], present | identifiers)
-            if overhead + estimate_tokens(candidate_user) <= config.limits.max_input_tokens:
-                excerpts.append(excerpt)
-                present.update(identifiers)
-                user = candidate_user
+            full = item.record.source == "documents" and item.record.locator in config.apply.allowed_paths
+            for limit in ((None, 3000) if full else (3000,)):
+                excerpt = "\n" + evidence_block(item, max_chars=limit)
+                candidate_user = render([*excerpts, excerpt], present | identifiers)
+                if overhead + estimate_tokens(candidate_user) <= config.limits.max_input_tokens:
+                    excerpts.append(excerpt)
+                    present.update(identifiers)
+                    user = candidate_user
+                    break
         if len(excerpts) >= 12:
             break
     return [_build("consolidate", _text_identifier(user), user, model, config)]

@@ -7,6 +7,7 @@ No test uses the network or a model. The provider is the fake provider with the 
 real provider, because the policy accepts only the real names. Each test uses a temporary
 repository, a temporary home and temporary state and configuration directories.
 """
+import dataclasses
 import json
 import os
 import re
@@ -18,7 +19,7 @@ from unittest import mock
 
 from dream import batch_runner, contracts, engine, orchestrator, phases, policy, pricing, repo_identity
 from dream import snapshot, sync_runner
-from dream.config import Budget, Config, Limits, Models
+from dream.config import Apply, Budget, Config, Limits, Models
 from dream.errors import DreamError
 from dream.providers.base import ProviderError
 from dream.providers.fake import FakeProvider
@@ -254,6 +255,19 @@ class IncrementalTests(unittest.TestCase):
         dry = self.start(self.provider(), dry_run=True)
         self.assertFalse(dry.inventory.has_relevant_change)
         self.assertEqual(dry.inventory.records_in_scope, 0)
+
+    def test_only_selected_guides_return_on_git_change(self):
+        self.config = dataclasses.replace(self.config, apply=Apply(("README.md",)))
+        self.write("docs/other.md", "# Other\n")
+        self.dream(self.provider())
+        self.assertEqual(self.start(self.provider()).result, orchestrator.NO_NEW_INPUT)
+        self.write("server.py", "# Implementation is local.\n")
+        self.git("add", "server.py")
+        self.git(*COMMIT_OPTIONS, "commit", "-q", "-m", "Migrate server")
+        self.identity = repo_identity.resolve(self.repo)
+        started, _ = self.dream(self.provider())
+        self.assertEqual(locators(started.run.read_artifact(engine.CHUNKS)), {"README.md", self.identity.head})
+        self.assertEqual(self.start(self.provider()).result, orchestrator.NO_NEW_INPUT)
 
     def test_one_changed_source_sends_only_its_delta(self):
         started, _ = self.dream(self.provider())

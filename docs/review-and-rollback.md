@@ -12,7 +12,7 @@ The tool proposes. A human approves. This document tells you how to review a run
 
 The states of a run are `prepared`, `submitted`, `running`, `partially_completed`, `validating`, `ready_for_review`, and the final states `applied`, `stale`, `failed`, `expired` and `cancelled`.
 
-For the memory workflow (`dream` or `dream-now`), `--full-audit` reads all allowed sources again instead of using the saved changes. The consolidate prompt change to version 2 also puts all input in scope once on the next dream in each repository. Later runs return to incremental processing.
+For the memory workflow (`dream` or `dream-now`), `--full-audit` reads all allowed sources again instead of using the saved changes. A change to prompt versions or document permissions also puts all available input in scope on the next dream in each repository. Later runs return to incremental processing.
 
 ## Review
 
@@ -26,13 +26,30 @@ The command writes three files into the run directory and prints their paths:
 
 - `report.md`: the result, the sources that were read, their coverage, and each proposed action with its evidence.
 - `actions.json`: the action manifest. Each action has an identifier that the tool computes, its target, the hash of the target before the change and the decision.
-- `proposed.patch`: the patch of all actions that are not rejected.
+- `proposed.patch`: eligible diffs for review. A pending diff is not permission to apply it.
 
 The result of a run is one of: `changes proposed`, `no changes proposed`, `no new input`, `sources unavailable` or `processing failed`.
 
 Some proposals are recommendations only (for example, a change to a native agent memory store or to a file outside the allowed paths). The tool never writes a recommendation. Do it by hand if you agree.
 
 The report includes saved model critique findings when the critique phase ran and found issues. They are advisory. Compare each finding with the sources. A finding does not approve or reject an action.
+
+## Review a correction
+
+1. Check the original text and its source. For example, a commit that names a migration is a clue. Check the dependency and the import that the application uses. Keep a correct account of the old version in the history.
+2. Check the scope of the claim. A batch may continue on a single file error but stop at a shared limit. Keep both cases. If a requirement conflicts with observed behavior, ask the owner to resolve it.
+3. For `AGENTS.md`, compare the required action, scope, exceptions, permission and failure behavior before and after. Replace repeated emphasis with direct language. A shorter instruction that makes a required check optional is a defect. The report flags root `AGENTS.md` changes as high risk.
+4. Check that no build, test or application uses the text as data. Paths alone cannot establish that. The skill checks live About text separately when online. A stale description needs a proposed replacement for the owner. A generated catalog needs a refresh from the corrected source.
+
+For a generated README or AGENTS index, find the builder and its inputs. Assign separate topic files to parallel reviewers. Edit the topic and its gist. After the edits come together, one owner runs the trusted repository builder and its check, then reviews the diff. Repeat if a merge changed the inputs. The CLI can flag a stale index but does not run repository scripts.
+
+[Selected documents](./configuration.md#apply) can only be modified. The model must cite the complete current text in its own consolidation request. A split, shortened, changed or redacted source cannot support a replacement. Dream checks the source and target again on apply. It leaves generated indexes with recognized markers and shared instruction blocks alone. Review the full diff for lost text. Mechanical checks cannot prove that wording preserves meaning.
+
+## Draft plans
+
+A verified issue that needs code can yield one recommendation targeted at `plans/<slug>/plan.md`. The path is a label. Read the fenced draft in the report or `plan_draft` in the action manifest. It never enters the patch. You cannot approve it for apply.
+
+Check for duplicate work and compare the draft with the target's [ralph-looper](./ralph-looper.md) template. The draft should include a goal and observable acceptance, a plan with risks and exclusions, and pending steps. Check each step ID, dependencies, touched files, lane and focused gate. Trace callers and generated files. Confirm the commands independently. A draft may have open questions. Adoption, preflight and execution are separate work outside Dream.
 
 ## Approve and reject
 
@@ -61,7 +78,7 @@ dream apply --all-approved
 - It writes only inside the allowed paths.
 - All or nothing: it writes the new content to temporary files first. If one step fails, it restores the files that it replaced.
 
-After the write, it checks the relative links in the changed files. It warns you when an index file of the memory folder (for example `AGENTS.md` or `MEMORY.md`) can be stale. It prints the changed files with their hashes before and after, and the rollback instructions.
+After the write, it checks the relative links in the changed files. It warns you about nearby indexes that list changed files and marked README or AGENTS indexes in parent folders, including the repository root. It prints the changed files with their hashes before and after, and the rollback instructions.
 
 The tool never runs `git add`, `git commit` or `git push`. It never writes to a native agent memory store. Examine the change with `git diff` and commit it yourself.
 

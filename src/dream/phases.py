@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -45,7 +46,7 @@ from dream.providers.base import (
     ModelRequest,
     ModelResult,
 )
-from dream.records import Record
+from dream.records import Record, content_hash
 from dream.state import DuplicateError
 
 EXTRACT, CONSOLIDATE, CRITIQUE = engine.PHASES
@@ -271,6 +272,35 @@ def proposed_actions(run: engine.Run) -> list[dict[str, Any]]:
     return actions
 
 
+def document_inputs(run: engine.Run) -> dict[int, dict[str, Record]]:
+    """Map each action index to whole, unredacted documents in its own request."""
+    if not run.has_artifact(engine.CHUNKS) or not run.has_artifact(engine.requests_name(CONSOLIDATE)):
+        return {}
+    docs = {
+        item.record.evidence_id: item for item in _records_of(load_chunks(run))
+        if item.record.source == "documents" and not item.part_of
+        and content_hash(item.record.content) == item.record.content_hash
+        and rb.neutralize(item.record.content) == item.record.content
+    }
+    requests = {req.request_id: req.user for req in load_requests(run, CONSOLIDATE)}
+    result = {}
+    for request_id, output in parsed_outputs(run, CONSOLIDATE):
+        user = requests[request_id]
+        visible = set(re.findall(r"^<<<EVIDENCE (E-[0-9a-f]{16})>>>$", user, re.MULTILINE))
+        for action in output["actions"]:
+            shown = {}
+            cited = visible.intersection(action["evidence_ids"])
+            # A document cannot corroborate its own factual correction.
+            if action["operation"] == "synchronize" and len(cited) < 2:
+                cited.clear()
+            for identifier in cited:
+                item = docs.get(identifier)
+                if item and rb.evidence_block(item) in user:
+                    shown[item.record.locator] = item.record
+            result[len(result)] = shown
+    return result
+
+
 # ----- estimates and the cost ceiling
 
 
@@ -397,6 +427,7 @@ def estimate_run(run: engine.Run, ctx: PhaseContext) -> RunEstimate:
                 record_tokens(item)
                 for item in _records_of(chunks)
                 if item.record.source in (MEMORY_SOURCE, DECISIONS_SOURCE)
+                or (item.record.source == "documents" and item.record.locator in config.apply.allowed_paths)
             )
             tokens = min(limit, _base_tokens(phase) + output + context)
             items.append(PhaseEstimate(phase, _projection(count, tokens, routing.models_of(config), ctx), True))
@@ -514,7 +545,7 @@ def group_candidates(
     Two candidates are in the same group when they name the same piece of
     evidence, or when their evidence is in the same file of the shared
     memory (the target path). The relation is transitive. A candidate with no
-    such link is a group of one.
+    such link can also match on a specific quoted name across sources.
 
     ``records`` gives the duplicates: an identifier in ``also_seen_in`` is the
     same evidence as the record that has it. ``memory_records`` gives the
@@ -562,6 +593,19 @@ def group_candidates(
             union(("c", key), ("e", item))
         for path in targets[key]:
             union(("c", key), ("p", path))
+
+    # Two sessions rarely share an evidence ID. Compare observations about
+    # the same concrete name. A match is a retrieval hint, never a citation.
+    # One key per observation and a small fan-out keep common terms local.
+    topics: dict[str, list[str]] = {}
+    for key in order:
+        match = re.search(r"`([A-Za-z0-9_./-]{4,128})`", str(unique[key].get("statement", "")))
+        if match and match[1] not in {"AGENTS.md", "README.md", "memory", "memory/"}:
+            topics.setdefault(match[1], []).append(key)
+    for related in topics.values():
+        if 2 <= len(related) <= 8:
+            for key in related[1:]:
+                union(("c", related[0]), ("c", key))
 
     members: dict[Any, list[str]] = {}
     for key in order:

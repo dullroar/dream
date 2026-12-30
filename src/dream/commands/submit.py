@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from dream import batch_runner, engine, orchestrator, pricing, repo_identity
-from dream.config import REPO_CONFIG_FILE_NAME, Config, merge_repo_config, require_models
+from dream.config import REPO_CONFIG_FILE_NAME, Config, for_clone, merge_repo_config, require_models
 from dream.errors import EXIT_FAILED, EXIT_OK, UsageError
 from dream.provider_select import get_provider
 from dream.state import StateStore
@@ -44,6 +44,7 @@ def execute(
     configuration. `home` and `table` are for tests.
     """
     identity = repo_identity.resolve(args.repo)
+    config = for_clone(config, identity.clone_id)
     config, warnings = merge_repo_config(config, identity.root / REPO_CONFIG_FILE_NAME)
     if args.max_cost_usd is not None:
         config = dataclasses.replace(config, budget=dataclasses.replace(config.budget, max_cost_usd=args.max_cost_usd))

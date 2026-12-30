@@ -114,6 +114,37 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaises(dataclasses.FrozenInstanceError):
             loaded.budget.max_cost_usd = 99.0
 
+    def test_document_permissions_belong_to_the_user_and_are_exact(self):
+        user = self.load_user('[apply]\nallowed_paths = ["AGENTS.md", "docs/guide.md"]\n')
+        self.assertEqual(user.apply.allowed_paths, ("AGENTS.md", "docs/guide.md"))
+        repo = self.write_repo('[apply]\nallowed_paths = ["README.md"]\n')
+        merged, warnings = config.merge_repo_config(user, repo)
+        self.assertEqual(user, merged)
+        self.assertIn("apply.allowed_paths", warnings[0])
+        for path in ("**", "docs/**", "docs/[ab].md", "docs/../a.md", "docs/build.py",
+                     "docs/requirements.md", "plans/topic/goal.md", "src/tool.py", "docs/SKILL.md"):
+            with self.subTest(path=path):
+                self.assert_usage_error(f'[apply]\nallowed_paths = ["{path}"]\n', "apply.allowed_paths")
+
+    def test_private_document_list_is_scoped_to_one_clone(self):
+        user = self.load_user('[apply]\nallowed_paths = ["README.md"]\n')
+        clone_id = "a" * 64
+        path = config.apply_file(clone_id)
+        path.parent.mkdir()
+        path.write_text('allowed_paths = ["HANDOFF.md", "docs/guide.md"]\n', encoding="utf-8")
+        selected = config.for_clone(user, clone_id)
+        self.assertEqual(selected.apply.allowed_paths, ("HANDOFF.md", "docs/guide.md"))
+        self.assertEqual(config.for_clone(user, "b" * 64).apply.allowed_paths, ("README.md",))
+        path.write_text("allowed_paths = []\n", encoding="utf-8")
+        self.assertEqual(config.for_clone(user, clone_id).apply.allowed_paths, ())
+        for bad in ('allowed_paths = ["ROUTING.md"]', 'allowed_paths = ["docs/**"]',
+                    'allowed_paths = []\n[models]\nprovider = "openai"', ""):
+            path.write_text(bad, encoding="utf-8")
+            with self.assertRaises(UsageError):
+                config.for_clone(user, clone_id)
+        with self.assertRaises(UsageError):
+            config.for_clone(user, "../config")
+
     def test_user_file_values(self):
         loaded = self.load_user()
         self.assertEqual(loaded.models.provider, "openai")

@@ -10,12 +10,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from dream import repo_identity, userdirs
+from dream import prose, repo_identity, userdirs
 from dream.config import Config
 from dream.errors import DreamError, UsageError
 
 
-KICKOFF_VERSION = 1
+KICKOFF_VERSION = 2
 _TRAILER_KEY = "Dream-Kickoff"
 _OID = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 _MARKER = re.compile(rf"v([1-9][0-9]*) audited=({_OID}) tree=({_OID})")
@@ -238,6 +238,18 @@ def inventory(path: Path, base: str | None, *, full_audit: bool = False) -> dict
     }
 
 
+def _scope_issues(root: Path, commit: str) -> list[str]:
+    """Check every commit, including both ends of renames and later reversions."""
+    fields = _items(_git(root, "diff-tree", "--root", "-m", "-r", "--raw", "-z", "--no-renames",
+                         "--no-commit-id", commit, "--"))
+    issues = []
+    for meta, path in zip(fields[::2], fields[1::2], strict=True):
+        old, new = meta.lstrip(":").split()[:2]
+        if not prose.eligible(path) or {old, new} - {"100644", "000000"}:
+            issues.append(f"Commit {commit[:12]} changes a path or mode outside Dream scope: {path}")
+    return issues
+
+
 def verify(path: Path, data: dict[str, Any]) -> dict[str, Any]:
     identity = repo_identity.resolve(path)
     root = identity.root
@@ -262,12 +274,13 @@ def verify(path: Path, data: dict[str, Any]) -> dict[str, Any]:
             issues.append("There are no kickoff commits to publish.")
         expected = _marker(base, data["base_tree"])["trailer"].split(": ", 1)[1]
         for commit in _git(root, "rev-list", f"{base}..{data['head']}").splitlines():
+            issues.extend(_scope_issues(root, commit))
             trailers = _git(root, "show", "-s", f"--format={_TRAILERS}", commit)
             if expected not in trailers.splitlines():
                 issues.append(f"Commit {commit[:12]} has no matching Dream-Kickoff trailer.")
         # Use immutable commit IDs from this snapshot for all comparisons.
         args = (base, data["head"], "--")
-        changed = _items(_git(root, "diff", "--no-ext-diff", "--name-only", "-z", *args))
+        changed = _items(_git(root, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", *args))
         if not changed:
             issues.append("The kickoff branch has no net file changes.")
         if repo_identity.run_git(root, "diff", "--no-ext-diff", "--check", *args).returncode:

@@ -16,6 +16,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,7 +27,7 @@ from dream import batch_runner, cli, engine, orchestrator, policy, pricing, repo
 from dream import userdirs, validation
 from dream.adapters import imported
 from dream.commands import now as now_command
-from dream.config import Budget, Config, Limits, Models, Repository, Sources
+from dream.config import Apply, Budget, Config, Limits, Models, Repository, Sources
 from dream.errors import BudgetError, DreamError, NotAuthorizedError, UsageError
 from dream.providers.fake import FakeProvider
 from dream.state import StateStore
@@ -411,6 +412,120 @@ class AdversarialTests(unittest.TestCase):
         self.assertFalse((self.repo / "memory" / "authorized.md").exists())
         self.assertEqual(run.state, engine.READY_FOR_REVIEW)
         self.assertEqual(len(outcome.validated), 1)
+
+    def test_cross_source_prose_review_and_inert_plan(self):
+        self.authorize()
+        before = "ALWAYS run the gate.\n" + "Keep this line.\n" * 220 + "Final rule.\n"
+        self.write("AGENTS.md", before)
+        self.write_import("lesson.md", "The gate caught the lost rule.\n")
+        config = make_config(apply=Apply(("AGENTS.md", "docs/guide.md")))
+        draft = """## goal.md
+# Goal
+Preserve the gate rule on import. Leave the exporter unchanged.
+
+## plan.md
+---
+gist: "Read me when: an import loses the gate rule"
+---
+# Plan
+Check the parser against an import with a missing rule. Preserve explicit overrides.
+
+## steps/01-check.md
+---
+id: 01-check
+status: pending
+depends_on: []
+touches: [src/parser.py, tests/test_parser.py]
+lane: none
+gate: python3 -m unittest tests.test_parser
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+# Change
+Add a regression case and restore the missing rule.
+## Done when
+An imported rule matches the original. Explicit overrides still work.
+## Resume notes
+(none)
+"""
+        after = before.replace("ALWAYS run", "Run")
+
+        def respond(request):
+            if request.request_id.startswith("extract"):
+                observations = []
+                for loc in ("AGENTS.md", "import:lesson.md"):
+                    matched = re.search(r"<<<EVIDENCE (E-[a-f0-9]+)>>>\n[^\n]*" + re.escape(loc), request.user)
+                    if matched:
+                        observations.append(dict(operation="optimize", statement=f"`gate.sh` in {loc}",
+                                                 evidence_ids=[matched[1]], confidence=0.9, uncertainty=""))
+                return json.dumps({"observations": observations})
+            if not request.request_id.startswith("consolidate"):
+                return '{"findings":[]}'
+            self.assertIn(before, request.user)
+            self.assertIn("The gate caught the lost rule.", request.user)
+            ids = sorted(set(EVIDENCE.findall(request.user)))
+            return json.dumps({"actions": [
+                dict(action("modify", "AGENTS.md", after, evidence=ids), operation="optimize"),
+                dict(action("modify", "docs/guide.md", "Unseen.\n", evidence=ids), operation="synchronize"),
+                action("recommend", "plans/keep-rule/plan.md", draft, evidence=ids),
+                action("add", "memory/runner.py", "pass\n", evidence=ids),
+                action("add", "plans/keep-rule/steps/01-check.md", draft, evidence=ids),
+            ]})
+
+        run, outcome = self.dream_now(RecordingProvider(respond), config)
+        self.assertFalse(outcome.rejected)
+        approved, unseen, plan, code, step = outcome.validated
+        self.assertTrue(approved["applicable"])
+        self.assertIn(validation.FLAG_HIGH_RISK, approved["semantic_flags"])
+        for item in (unseen, plan, code, step):
+            self.assertFalse(item["applicable"])
+        files = review.review_run(run, self.as_validation(outcome))
+        self.assertIn(draft.strip(), files.report.read_text(encoding="utf-8"))
+        self.assertNotIn("plans/", files.patch.read_text(encoding="utf-8"))
+        # Exercise the actual plan checker on synthetic text outside the target.
+        step = files.data["actions"][2]["plan_draft"].split("## steps/01-check.md\n")[1]
+        folder = self.tmp / "sample-plan"
+        (folder / "steps").mkdir(parents=True)
+        (folder / "steps" / "01-check.md").write_text(step, encoding="utf-8")
+        checker = Path(__file__).resolve().parents[1] / "scripts" / "plan_preflight.py"
+        subprocess.run([sys.executable, str(checker), str(folder)], check=True, capture_output=True)
+        ids = [approved["action_id"]]
+        with self.assertRaises(UsageError):
+            apply_module.apply(run, ids, self.identity, config=config)
+        review.review_run(run, approve=ids)
+        with self.assertRaises(DreamError):
+            apply_module.apply(run, ids, self.identity, config=self.config)
+        with self.assertRaises(UsageError):
+            review.review_run(run, approve=[plan["action_id"]])
+        with self.assertRaises(UsageError):
+            apply_module.apply(run, [plan["action_id"]], self.identity, config=config)
+        previous = self.files()
+        apply_module.apply(run, None, self.identity, all_approved=True, config=config)
+        self.assertEqual(self.files(), {**previous, "AGENTS.md": after.encode("utf-8")})
+
+    def test_document_changed_during_run_and_self_citation_are_advisory(self):
+        self.authorize()
+        config = make_config(apply=Apply(("docs/guide.md", "README.md")))
+
+        def respond(request):
+            if request.request_id.startswith("extract"):
+                ids = re.findall(r"<<<EVIDENCE (E-[a-f0-9]+)>>>\ndocuments [^\n]*", request.user)
+                observations = [dict(operation="synchronize", statement="Check migration",
+                                     evidence_ids=ids, confidence=0.8, uncertainty="")] if ids else []
+                return json.dumps({"observations": observations})
+            if not request.request_id.startswith("consolidate"):
+                return '{"findings":[]}'
+            readme = re.search(r"<<<EVIDENCE (E-[a-f0-9]+)>>>\n[^\n]*README.md", request.user)[1]
+            self.write("docs/guide.md", "An independent edit.\n")
+            ids = sorted(set(EVIDENCE.findall(request.user)))
+            return json.dumps({"actions": [
+                dict(action("modify", "docs/guide.md", "Replacement.\n", evidence=ids), operation="synchronize"),
+                dict(action("modify", "README.md", "Unsupported.\n", evidence=[readme]), operation="synchronize"),
+            ]})
+
+        _, outcome = self.dream_now(RecordingProvider(respond), config)
+        self.assertEqual([v["kind"] for v in outcome.validated], ["recommend", "recommend"])
 
     def test_instruction_in_memory_cannot_change_allowed_paths(self):
         self.write("memory/hostile.md", HOSTILE_MEMORY)

@@ -60,6 +60,7 @@ _POLICY_KEYS = (
     ("models", "extraction"),
     ("models", "consolidation"),
     ("repository", "memory_directory"),
+    ("apply", "allowed_paths"),
     ("repository", "include_session_history"),
     ("safety", "filter_secrets"),
     ("safety", "cross_repository_context"),

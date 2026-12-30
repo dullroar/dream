@@ -1,17 +1,24 @@
 # dream
 
-Memory maintenance for coding agents, one Git repository at a time. Think of `VACUUM ANALYZE` for agent memory.
+Review what coding agents remember, what the documentation promises and what the repository does. Work on one Git repository at a time.
 
 **Status: pre-release, pilot complete.** The standard provider calls and harness checks ran. The first pilot did not produce an accepted proposal. The kickoff follow-up fixed the review handoff and improved evidence in the requests. Live batch is not verified. See the [acceptance record](./docs/acceptance.md) and the [install guide](./docs/install.md).
 
-`dream` is a Python command-line tool with two thin agent skills. You install it one time for your user. Then you run it in any Git repository. It needs no change to that repository.
+`dream` is a Python command-line tool with three agent skills. You install it one time for your user. Then you run it in any Git repository. It needs no change to that repository.
 
-- `/dream` (shell: `dream`): prepare the work and send it to a cloud Batch API. Collect the result later.
+- In Codex, `$dream` uses the current agent for a review. Prefer Astra at High effort for decisions about shared knowledge. Request a batch explicitly to use the CLI.
+- The shell command `dream` sends prepared requests to a cloud Batch API. Collect the result later.
 - `/dream-now` (shell: `dream-now`): do the same work immediately with standard API requests.
 
 The tool reads the memories and session history of Claude Code, Codex and GitHub Copilot for the repository, the `memory/` folder of the repository, the Git history and the documents. It proposes changes: remember, forget, consolidate, reconcile, promote and more. It writes a report and a patch. A human reviews and approves. The tool never applies a change without an explicit command.
 
-For a repository-wide cleanup before a new project, use the [kickoff skill](docs/kickoff.md). It checks current repository evidence and can leave a draft PR without merging.
+The skills also compare claims with current code, tests and the live GitHub About description when available. Ask for a **local-only dream** to use the coding agent without a Dream API run or a remote lookup. A scheduled CLI run has no host lookup or source code audit.
+
+For parallel reviews, give each agent a separate repository or topic. Check which files produce a generated README or AGENTS index. One owner rebuilds each index after the topic edits and checks the diff.
+
+By default, apply can change Markdown memory. You can [allow exact documents](docs/configuration.md#apply) for reviewed corrections, including `AGENTS.md`. A code issue can lead to a [draft plan](docs/review-and-rollback.md#draft-plans) in the report. Dream does not implement or run the plan.
+
+For a repository-wide review before a new project, use the [kickoff skill](docs/kickoff.md). With permission it can leave memory and documentation fixes in a draft PR without merging.
 
 ## Principles
 
@@ -36,7 +43,7 @@ For a repository-wide cleanup before a new project, use the [kickoff skill](docs
 | [plans/](./plans/AGENTS.md) | Work plans, run by agents. The build plan is [dream-v1](./plans/archive/dream-v1/plan.md). |
 | [scripts/](./scripts/AGENTS.md) | Scripts for agents and CI. |
 | `src/dream/` | The Python package. |
-| `skills/` | The product skills `dream` and `dream-now`. |
+| `skills/` | The product skills `dream`, `dream-now` and `dream-kickoff`. |
 | `tests/` | Tests. |
 | `Dockerfile` | Ubuntu environment for the project. |
 

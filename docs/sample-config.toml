@@ -32,6 +32,11 @@ incremental = true
 # The session transcripts are sent only when `dream authorize --allow-transcripts` permits them.
 include_session_history = true
 
+[apply]
+# Opt in to reviewed corrections with exact paths, for example
+# allowed_paths = ["README.md", "AGENTS.md", "docs/guide.md"]
+allowed_paths = []
+
 [safety]
 filter_secrets = true
 require_review = true

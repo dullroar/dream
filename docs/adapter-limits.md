@@ -71,6 +71,13 @@ Cannot read:
 These adapters read files of the repository and its Git history. They do not depend on an agent format.
 
 - `repository_memory`: the memory folder (`repository.memory_directory`) at all depths.
-- `git`: the Git history since the last dream.
+- `git`: commit subjects, dates, IDs and changed paths. This adapter does not read source code or GitHub About text.
 - `instructions` and `skills`: the instruction files, the skills and the documents of the repository.
+- Document selection includes README files and Markdown under docs, specs, plans and adr. The extra root guides HANDOFF.md, DISCOVERY.md and ROADMAP.md require explicit [selection](configuration.md#apply). Selecting documents for edits does not restrict the other sources to that list.
 - Earlier dreams: the decisions of earlier runs for the same clone, from the state directory.
+
+## Cross-session comparison
+
+The CLI groups observations by shared evidence or memory path. It also compares two to eight observations with the same first specific name in backticks. This can connect a correction in one session to an older note from another. The match is a way to find evidence. It cannot prove that two events are independent or that a claim is true. Different names, large groups, excluded sources and incremental runs can leave related claims apart.
+
+The skills use the coding agent to check current files and public wording separately. Local-only reviews skip remote checks. The CLI does not upload implementation files to perform this comparison.

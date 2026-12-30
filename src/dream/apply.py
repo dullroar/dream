@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, NamedTuple, Sequence
 
-from dream import decisions, engine, locks, pathsafe, review, userdirs, validation
+from dream import decisions, engine, locks, pathsafe, phases, prose, review, userdirs, validation
 from dream.errors import DreamError, StaleError, UsageError
 
 BACKUP_DIR = "backup"
@@ -163,7 +163,7 @@ def _is_applicable(action: Mapping[str, Any]) -> bool:
 def _review_state(action: Mapping[str, Any], states: Mapping[str, str], run: Any, clone_id: str) -> str:
     """Return the review state of an action: from ``actions.json``, else from the decisions."""
     state = states.get(action["action_id"], review.STATE_PENDING)
-    if state != review.STATE_PENDING:
+    if state != review.STATE_PENDING or prose.document(action["target"]):
         return state
     row = run.store.get_decision(clone_id, decisions.fingerprint(action))
     if row is not None and row.get("decision") in review.REVIEW_STATES:
@@ -241,7 +241,7 @@ def _safe_path(real_root: str, text: Any, patterns: Sequence[str]) -> tuple[str,
     why = validation.governance_reason(relative)
     if why:
         raise DreamError(f"{relative} is {why}. The tool does not change it.")
-    if not validation.is_allowed_path(relative, patterns):
+    if not validation.is_allowed_path(relative, patterns) or not prose.eligible(relative, patterns[0]):
         raise DreamError(f"The path is not in the allowed paths: {relative}. The tool does not write it.")
     return relative, resolved
 
@@ -300,6 +300,12 @@ def _plan(action: dict[str, Any], real_root: str, patterns: Sequence[str]) -> tu
         new_bytes = content.encode("utf-8")
     elif kind == "move":
         new_bytes = old_bytes
+    if (old_mode or 0) & 0o111 or prose.protected_text(
+        (old_bytes or b"").decode("utf-8"), (new_bytes or b"").decode("utf-8")
+    ):
+        raise DreamError(f"{target}: executable text, generated indexes and shared rules are protected.")
+    if action["action_id"] != validation.action_id(action["operation"], kind, target, content, new_target):
+        raise DreamError("The action no longer matches the reviewed identifier.")
     return _Plan(action, str(kind), target, path, new_target, new_path, old_bytes, old_mode, new_bytes), ""
 
 
@@ -457,7 +463,7 @@ def _lists_memory_files(text: str, directory: str, names: Iterable[str], real_ro
 
 
 def index_warnings(plans: Sequence[_Plan], real_root: str) -> list[dict[str, str]]:
-    """Return a warning for each index file that lists the memory files near a changed file.
+    """Report generated indexes and nearby indexes that list changed files.
 
     The function reads the index files. It runs no script of the target repository.
     """
@@ -467,9 +473,9 @@ def index_warnings(plans: Sequence[_Plan], real_root: str) -> list[dict[str, str
     found: dict[str, dict[str, str]] = {}
     for path in sorted(changed):
         directory = posixpath.dirname(path)
-        while directory:
+        while True:
             for name in INDEX_NAMES:
-                index = f"{directory}/{name}"
+                index = posixpath.join(directory, name)
                 if index in changed or index in found:
                     continue
                 full = os.path.join(real_root, *index.split("/"))
@@ -482,14 +488,25 @@ def index_warnings(plans: Sequence[_Plan], real_root: str) -> list[dict[str, str
                 except OSError:
                     continue
                 names = [posixpath.basename(item) for item in changed] + [posixpath.relpath(item, directory) for item in changed]
-                if _lists_memory_files(text, directory, names, real_root):
+                # A generated index can still be empty when its first topic arrives.
+                if prose.generated_index(text):
                     found[index] = {
                         "path": index,
                         "message": (
-                            f"The index {index} lists the memory files. It can be stale after this apply. "
+                            f"Generated index {index} can be stale. After parallel edits, have one owner "
+                            "rebuild and check it from the source files. Dream ran no generator."
+                        ),
+                    }
+                elif directory and _lists_memory_files(text, directory, names, real_root):
+                    found[index] = {
+                        "path": index,
+                        "message": (
+                            f"The index {index} lists related files. It can be stale after this apply. "
                             "Update it with the tool of the repository. dream did not run a script."
                         ),
                     }
+            if not directory:
+                break
             directory = posixpath.dirname(directory)
     return list(found.values())
 
@@ -610,6 +627,17 @@ def apply(
                 + "; ".join(stale)
                 + ". Run a new dream."
             )
+        documents = [p for p in plans if prose.document(p.target) or prose.document(p.new_target)]
+        if documents:
+            inputs = phases.document_inputs(run)
+            for plan in documents:
+                action = plan.action
+                record = inputs.get(action["index"], {}).get(plan.target)
+                problem = validation.document_problem(
+                    action, plan.target, (plan.old_bytes or b"").decode("utf-8"), patterns, record
+                )
+                if problem:
+                    raise DreamError(f"{plan.target}: {problem}")
         used: dict[str, str] = {}
         for plan in plans:
             for path in filter(None, (plan.target, plan.new_target)):

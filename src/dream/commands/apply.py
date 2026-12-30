@@ -15,7 +15,7 @@ import json
 from dream import apply as apply_module
 from dream import engine, repo_identity
 from dream.commands.review import select_run
-from dream.config import Config
+from dream.config import Config, for_clone
 from dream.errors import EXIT_OK
 from dream.state import StateStore
 
@@ -67,7 +67,7 @@ def execute(args: argparse.Namespace, config: Config) -> int:
             getattr(args, "actions", None),
             identity,
             all_approved=bool(getattr(args, "all_approved", False)),
-            config=config,
+            config=for_clone(config, identity.clone_id),
             dry_run=bool(getattr(args, "dry_run", False)),
         )
     if args.json:

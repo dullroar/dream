@@ -28,8 +28,9 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, NamedTuple
 from urllib.parse import unquote
 
-from dream import contracts, engine, pathsafe
+from dream import contracts, engine, pathsafe, phases, prose
 from dream.errors import DreamError
+from dream.records import Record
 
 VALIDATION_VERSION = 1
 
@@ -740,6 +741,22 @@ class _Context(NamedTuple):
     patterns: tuple[str, ...]
     high_risk_operations: frozenset[str]
     tracked: _TrackedFiles
+    documents: dict[int, dict[str, Record]] | None
+
+
+def document_problem(
+    action: Mapping[str, Any], document: str, old: str, patterns: tuple[str, ...], source: Record | None,
+) -> str:
+    """Check a document at validation and again before any write."""
+    if document not in patterns[1:]:
+        return "The user configuration does not name this exact document."
+    if action["kind"] != "modify" or action["operation"] not in prose.EDIT_OPERATIONS:
+        return "Only corrections to existing documents can be applied."
+    if not source or source.content != old or source.evidence_id not in action["evidence_ids"]:
+        return "The request lacks a complete, current, cited copy of this document."
+    if action["conflicts_needing_human"]:
+        return "Resolve the conflict before changing the document."
+    return ""
 
 
 def _semantic_flags(action: Mapping[str, Any], context: _Context) -> list[str]:
@@ -748,7 +765,7 @@ def _semantic_flags(action: Mapping[str, Any], context: _Context) -> list[str]:
         flags.append(FLAG_CONFLICT)
     if action["confidence"] < LOW_CONFIDENCE:
         flags.append(FLAG_LOW_CONFIDENCE)
-    if action["risk"] == "high":
+    if action["risk"] == "high" or action["target"] == "AGENTS.md":
         flags.append(FLAG_HIGH_RISK)
     if action["operation"] in context.high_risk_operations:
         flags.append(FLAG_HIGH_RISK_OPERATION)
@@ -826,12 +843,26 @@ def _check_action(action: Any, index: int, count: int, context: _Context) -> tup
         checked.append(CHECK_NOT_GOVERNANCE)
         checked.append(CHECK_TARGET_ABSENT if proposed == "add" else CHECK_TARGET_EXISTS)
         checked.append(CHECK_TEXT)
-        outside = [item for item in (target, new_target) if item and not is_allowed_path(item, context.patterns)]
+        outside = [
+            item for item in (target, new_target) if item and (
+                not is_allowed_path(item, context.patterns) or not prose.eligible(item, context.patterns[0])
+            )
+        ]
+        document = next((p for p in (target, new_target) if prose.document(p)), "")
+        problem = ""
+        if mode == "100755" or prose.protected_text(old_text, content):
+            problem = "Executable text, generated indexes and shared rules are protected."
+        elif document and context.documents is not None:
+            source = context.documents.get(index, {}).get(document)
+            problem = document_problem(action, document, old_text, context.patterns, source)
         if outside:
             kind = KIND_RECOMMEND
             recommendation_reason = (
                 "The path is not in the allowed paths: " + ", ".join(outside) + ". The tool does not apply this change."
             )
+        elif problem:
+            kind = KIND_RECOMMEND
+            recommendation_reason = problem
         else:
             checked.append(CHECK_ALLOWED)
     if kind != KIND_RECOMMEND:
@@ -863,7 +894,7 @@ def _check_action(action: Any, index: int, count: int, context: _Context) -> tup
         "content": content,
         "rationale": action["rationale"],
         "evidence_ids": evidence,
-        "risk": action["risk"],
+        "risk": "high" if target == "AGENTS.md" else action["risk"],
         "confidence": action["confidence"],
         "depends_on": list(action["depends_on"]),
         "depends_on_ids": [],
@@ -920,12 +951,19 @@ def validate_actions(run: Any, actions: Any, snapshot: Any, identity: Any, confi
         raise DreamError("The actions to validate are not a list.")
     real_root = _real_root(identity)
     high_risk = getattr(getattr(config, "escalation", None), "high_risk_actions", ())
+    patterns = allowed_patterns(config)
+    documents = None
+    # Standalone path/diff checks have no provider request. Both transports
+    # validate with a run, and apply always requires the saved request.
+    if run is not None and any(prose.document(p) for p in patterns):
+        documents = phases.document_inputs(run)
     context = _Context(
         real_root=real_root,
         known=known_evidence_ids(run, snapshot),
-        patterns=allowed_patterns(config),
+        patterns=patterns,
         high_risk_operations=frozenset(item for item in high_risk if isinstance(item, str)),
         tracked=_TrackedFiles(real_root),
+        documents=documents,
     )
 
     passed: dict[int, dict[str, Any]] = {}

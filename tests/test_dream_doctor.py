@@ -131,6 +131,23 @@ class DoctorTests(unittest.TestCase):
 
     # ----- the required tests
 
+    def test_clone_document_permissions_and_invalid_override(self):
+        key = repo_identity.resolve(self.repo).clone_id
+        path = self.config_dir / "apply" / f"{key}.toml"
+        path.parent.mkdir()
+        path.write_text('allowed_paths = ["HANDOFF.md"]', encoding="utf-8")
+        code, text = self.call("--json")
+        self.assertEqual(code, EXIT_OK, text)
+        check, = [c for c in json.loads(text) if c["section"] == doctor.SECTION_REPOSITORY
+                  and c["name"] == "documents"]
+        self.assertIn("HANDOFF.md", check["detail"])
+        self.assertIn(str(path), check["detail"])
+        path.write_text('allowed_paths = ["server.py"]', encoding="utf-8")
+        code, text = self.call("--json")
+        self.assertEqual(code, EXIT_FAILED, text)
+        self.assertTrue(any(c["name"] == "documents" and c["status"] == doctor.FAIL
+                            for c in json.loads(text)))
+
     def test_reports_each_section(self):
         code, text = self.call()
         self.assertEqual(code, EXIT_OK, text)

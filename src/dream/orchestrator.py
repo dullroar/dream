@@ -388,7 +388,16 @@ def _scope(snapshot: snapshot_module.Snapshot, config: Config, options: Options)
     """Return the records that the prepare step gets."""
     if options.full_audit or not config.repository.incremental:
         return snapshot.records
-    return snapshot.delta.records
+    delta = snapshot.delta.records
+    # A migration can leave the document unchanged. Revisit only the user's
+    # selected documents on a Git change. Keep an empty delta free.
+    if config.apply.allowed_paths and any(r.source == "git_history" for r in delta):
+        seen = {r.evidence_id for r in delta}
+        return delta + tuple(
+            r for r in snapshot.records if r.source == "documents"
+            and r.locator in config.apply.allowed_paths and r.evidence_id not in seen
+        )
+    return delta
 
 
 def _inventory(

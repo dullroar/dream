@@ -1,11 +1,17 @@
 ---
 name: dream-now
-description: Run a memory maintenance dream for the current Git repository now, with the standard API. Use it when the user asks for an immediate dream.
+description: Run an immediate dream for the current Git repository to reconcile memories, documentation and AGENTS.md and surface draft plans for code issues.
 ---
 
 # dream-now
 
-The `dream-now` command does the work. This skill only starts the command and explains its output.
+## Check current claims
+
+For a local-only or offline request, skip network and provider calls. Use the review criteria below and return findings directly.
+
+Compare recent changes with memory, README, active docs, examples and AGENTS.md. Check claims and exceptions against current entry points, dependencies and tests. Check the live About description of a known GitHub origin when online, even if Git is unchanged. Report missing access. A generated catalog can be stale. Propose exact replacement text without publishing it.
+
+Find the builder for generated README and AGENTS indexes. Report the source topic and recommend one rebuild after parallel edits. Keep this check read-only. Report the old claim, source and line, impact, correction and uncertainty separately from CLI proposals. Keep code, settings, tests, skills, plans and any Markdown used at runtime unchanged.
 
 ## Run a dream now
 
@@ -30,6 +36,12 @@ The command returns when the dream is complete. Do not poll and do not start it 
 ## If the command fails
 
 Show the error message to the user and explain it. If the repository is not authorized, tell the user that `dream authorize` permits it. Do not run it for the user.
+
+## Review the result
+
+When a run is ready, read the report path printed by `dream review`. Verify proposed changes against current evidence. Separate facts from patterns inferred across independent sessions. Preserve exceptions and evidence links. Replace emphatic or duplicate AGENTS.md guidance with plain language only if it retains permissions, exceptions, required checks and failure conditions. Preserve shared and generated sections.
+
+For a verified code issue, check existing plans first. Use the repository's plan template for the draft. Do not start ralph-looper. Include evidence, risks, goal.md, plan.md with a gist and steps/<id>.md with id, status pending, depends_on, touches, lane, a focused gate and empty evidence. Verify paths and commands independently. Flag unknowns. Keep drafts in the report or response. Do not create an active plan, run its gates or change functionality.
 
 ## Rules
 
