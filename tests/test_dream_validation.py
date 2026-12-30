@@ -207,6 +207,16 @@ class ValidationTests(unittest.TestCase):
         self.assertFalse(result.rejected)
         self.assertEqual([item["applicable"] for item in result.validated], [False] * 5 + [True, True])
 
+    def test_workflow_owned_profile_sections_are_advisory(self):
+        path = "README.md"
+        for marker in ("<!-- REPOS:START -->", "<!-- REPOS:END -->"):
+            with self.subTest(marker=marker):
+                self.write(path, ("# Profile\n" + marker + "\n").encode())
+                result = self.validate([make_action("modify", path, "# Replacement\n")],
+                                       config=make_config(allowed_paths=[path]))
+                self.assertEqual(result.validated[0]["kind"], validation.KIND_RECOMMEND)
+                self.assertFalse(result.validated[0]["applicable"])
+
     def test_model_recommendation_stays_recommendation(self):
         item = self.one_validated(make_action("recommend", "memory/fact.md", "Think about this.\n"))
         self.assertEqual(item["kind"], validation.KIND_RECOMMEND)
