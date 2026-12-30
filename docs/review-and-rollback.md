@@ -57,6 +57,8 @@ A verified issue that needs code can yield one recommendation targeted at `plans
 
 Check for duplicate work and compare the draft with the target's [ralph-looper](./ralph-looper.md) template. The draft should include a goal and observable acceptance, a plan with risks and exclusions, and pending steps. Check each step ID, dependencies, touched files, lane and focused gate. Trace callers and generated files. Confirm the commands independently. A draft may have open questions. Adoption, preflight and execution are separate work outside Dream.
 
+A gate can look valid in Markdown but lose its command when a reader supports only part of YAML. For example, a line-based reader can return just `>-` for a folded block. Inspect the target's parser and compare the full command with the value the runner would receive. Use one line when needed. Check syntax without executing the command. If you cannot establish what the runner reads, flag that gap in the draft.
+
 ## Approve and reject
 
 ```bash
