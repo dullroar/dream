@@ -13,11 +13,15 @@ In Codex, use the current agent unless the user asks for a batch. Prefer Astra a
 
 Read repository instructions and indexes. Compare recent changes, dated memory, available session evidence and current docs. Join related observations across sessions. Check independence, exceptions and scope. Retire stale advice while keeping useful history. Prefer one durable topic and short links. Report evidence gaps.
 
-Check README, active guides, examples and AGENTS.md against implementation, dependency metadata, public contracts and tests. Check the live GitHub About for a known origin when online, even if Git is unchanged. Report missing access. Propose exact wording. Publishing needs separate permission.
+Check README, active guides, examples and AGENTS.md against implementation, dependency metadata, public contracts and tests. Check the live GitHub About for a known origin when online, even if Git is unchanged. Trace setup commands through wrappers and CI. Check plan examples against active and archived folders. Distinguish a check's display name from the program that ran. Report missing access. Propose exact wording. Publishing needs separate permission.
+
+For several repositories, record each base commit, branch, visibility, selected guides, findings and checks in a private review log. Check the actual default branch and any unfinished work first. Keep evidence and private context within each repository. Apply lessons to later reviews. Reopen completed reviews only on request.
+
+For a suite, qualify a tool by its server. Compare both ends of each documented handoff, including discovery, permissions and the consumer's route table. Distinguish an available tool from a registered one. A shared name alone does not establish compatibility.
 
 Give the old claim, source and line, impact, correction and uncertainty. Apply the review criteria below. Return findings directly. Skip CLI submission.
 
-For edits, confirm the user has authorized the work. Use the exact paths agreed for this review or the clone's document list shown by `dream doctor`. With no list, limit edits to repository memory. Work on a separate branch. Exclude code, tests, settings, skills, plans, runtime inputs and text parsed by tools. Check generator markers and scripts. Split parallel work by repository or source topic. One owner rebuilds each generated README or AGENTS index from the source files after parallel edits. Check again if a merge changes the inputs. Inspect the diff and run the repository checks. Commit only when requested.
+For edits, confirm the user has authorized the work. Use the exact paths agreed for this review or the clone's document list shown by `dream doctor`. With no list, limit edits to repository memory. Work on a separate branch. Exclude code, tests, settings, skills, plans, runtime inputs and text parsed by tools. Check generator markers, scripts and scheduled workflows. Refresh generated sections from reviewed inputs. Preserve visibility filters. Keep direct pushes out of a PR workflow. Split parallel work by repository or source topic. One owner rebuilds each generated README or AGENTS index from the source files after parallel edits. Check again if a merge changes the inputs. Inspect the diff and run the repository checks. Commit only when requested.
 
 ## Start a batch
 

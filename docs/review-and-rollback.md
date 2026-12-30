@@ -45,6 +45,12 @@ For a generated README or AGENTS index, find the builder and its inputs. Assign 
 
 [Selected documents](./configuration.md#apply) can only be modified. The model must cite the complete current text in its own consolidation request. A split, shortened, changed or redacted source cannot support a replacement. Dream checks the source and target again on apply. It leaves generated indexes with recognized markers and shared instruction blocks alone. Review the full diff for lost text. Mechanical checks cannot prove that wording preserves meaning.
 
+## Review several repositories
+
+Use a private log for the run. Record the repository, visibility, base commit, review scope, evidence, outcome and tests. Include repositories that need no edit. Never put one repository’s private notes in another. Keep the review of a completed repository closed when a later review improves the skill. Use the improvement on the remaining work.
+
+When a guide describes a handoff, verify the producer and the consumer separately. For example, two servers can advertise the same CSV export name with different inputs. Check the registered server name, discovered schema, permissions and receiving tool. A catalog can include a server that a particular host has not registered. Treat a route table parsed by software as a runtime input. A Dream review can propose a plan to change it.
+
 ## Draft plans
 
 A verified issue that needs code can yield one recommendation targeted at `plans/<slug>/plan.md`. The path is a label. Read the fenced draft in the report or `plan_draft` in the action manifest. It never enters the patch. You cannot approve it for apply.
